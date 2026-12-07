@@ -7,7 +7,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&family=Caveat:wght@500;600;700&family=Imperial+Script&family=JetBrains+Mono:wght@400;500;600;700&family=Reenie+Beanie&family=Sarabun:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Special+Elite&family=Kanit:wght@300;400;500;600&family=Prompt:wght@300;400;500;600&family=Mitr:wght@300;400;500&family=Niramit:wght@300;400;500;600&family=Mali:wght@300;400;500;600&family=Itim&family=Sriracha&family=Pridi:wght@300;400;500&family=Charmonman:wght@400;700&family=Dancing+Script:wght@500;700&family=Playfair+Display:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&family=Caveat:wght@500;600;700&family=Imperial+Script&family=JetBrains+Mono:wght@400;500;600;700&family=Reenie+Beanie&family=Sarabun:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Special+Elite&display=swap" rel="stylesheet" />
 
   <script>
     const MONO = {50:'#fafafa',100:'#f4f4f5',200:'#e4e4e7',300:'#d4d4d8',400:'#a1a1aa',500:'#52525b',600:'#27272a',700:'#18181b',800:'#09090b',900:'#000000',950:'#000000'};
@@ -2298,7 +2298,7 @@ service cloud.firestore {
       const local = window.getFolioState();
       if ((local._updatedAt || 0) >= remote._updatedAt) return;
       const ae = document.activeElement;
-      const typing = ae && (ae.isContentEditable || ae.tagName === 'TEXTAREA' || (ae.tagName === 'INPUT' && !['checkbox', 'radio', 'button', 'range', 'color', 'file', 'submit'].includes(ae.type)));
+      const typing = ae && (ae.tagName === 'TEXTAREA' || (ae.tagName === 'INPUT' && !['checkbox', 'radio', 'button', 'range', 'color', 'file', 'submit'].includes(ae.type)));
       if (typing && tries < 8) { setTimeout(() => applyRemote(remote, tries + 1), 1500); return; }
       if (backupPending) {
         if ((local._updatedAt || 0) > 0) lsSet(LS_BACKUP, JSON.stringify(local));
@@ -2455,8 +2455,7 @@ service cloud.firestore {
       { id: 'FOOD', title: 'FOOD LOG', emoji: '🥗', dotColor: '#71717A', builtin: true },
       { id: 'TWELVEWEEK', title: '12-WEEK PLAN', emoji: '🎯', dotColor: '#52525B', builtin: true },
       { id: 'CONTENT', title: 'CONTENT', emoji: '🎬', dotColor: '#A1A1AA', builtin: true },
-      { id: 'ARCHIVE', title: 'ARCHIVE', emoji: '🗂', dotColor: '#6B7280', builtin: true },
-      { id: 'NOTES', title: 'FREE NOTES', emoji: '📓', dotColor: '#B45309', builtin: true }
+      { id: 'ARCHIVE', title: 'ARCHIVE', emoji: '🗂', dotColor: '#6B7280', builtin: true }
     ];
 
     const DEFAULT_DECORATIONS = {
@@ -2490,7 +2489,6 @@ service cloud.firestore {
       pages: structuredClone(DEFAULT_PAGES),
       customPagesData: {},
       activeMainTab: 'TODAY',
-      notes: { notebooks: [], activeId: null },
       selectedDay: 'MON',
       taskFilter: 'ALL',
       tiktokFilter: 'ALL',
@@ -2723,8 +2721,7 @@ service cloud.firestore {
         finance: { ...structuredClone(DEFAULT_STATE.finance), ...(parsed.finance || {}) },
         foodLog: { ...structuredClone(DEFAULT_STATE.foodLog), ...(parsed.foodLog || {}) },
         twelveWeekPlanner: { ...structuredClone(DEFAULT_STATE.twelveWeekPlanner), ...(parsed.twelveWeekPlanner || {}) },
-        trashBin: Array.isArray(parsed.trashBin) ? parsed.trashBin : [],
-        notes: normalizeNotes(parsed.notes)
+        trashBin: Array.isArray(parsed.trashBin) ? parsed.trashBin : []
       };
 
       (merged.twelveWeekPlanner.goals || []).forEach(g => {
@@ -2970,10 +2967,6 @@ service cloud.firestore {
       else if (item.category === 'Ingredient') state.foodLog.ingredients.unshift(item.payload);
       else if (item.category === 'Meal') state.foodLog.meals.unshift(item.payload);
       else if (item.category === 'Archive Item') state.archive.unshift(item.payload);
-      else if (item.category === 'Notebook') {
-        const restored = normalizeNotes({ notebooks: [item.payload] }).notebooks[0];
-        if (restored) { if (state.notes.notebooks.some(n => n.id === restored.id)) restored.id = notesNewId('nb_'); state.notes.notebooks.push(restored); if (!state.notes.activeId) state.notes.activeId = restored.id; }
-      }
       else if (item.category === 'Custom Page') {
         state.pages.push(item.payload.page);
         state.customPagesData[item.payload.page.id] = item.payload.data;
@@ -3119,7 +3112,6 @@ service cloud.firestore {
 
     function switchMainTab(tabId, skipSound = false) {
       if (!skipSound && state.activeMainTab !== tabId) playFolioSfx('tab');
-      if (typeof notesFlush === 'function' && notesLoadedNbId) notesFlush();
       state.activeMainTab = tabId;
       saveState({ localOnly: true });
       renderFolderTabsBar();
@@ -3147,7 +3139,6 @@ service cloud.firestore {
       else if (tabId === 'CONTENT') { renderContentView(); }
       else if (tabId === 'ARCHIVE') { renderArchiveTab(); }
       else if (tabId === 'TRASH') { renderTrashView(); }
-      else if (tabId === 'NOTES') { renderNotesView(); }
       applyDecorations();
     }
 
@@ -5125,352 +5116,7 @@ service cloud.firestore {
       })(tpl.content);
       return tpl.innerHTML;
     }
-    /* ---- notes data helpers (function declarations: safe to call early, no late consts) ---- */
-    function notesNewId(prefix) { return prefix + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
-    function notesMakePage(title) { return { id: notesNewId('pg_'), title: title || '', html: '', updatedAt: Date.now() }; }
-    function normalizeNotes(n) {
-      const out = { notebooks: [], activeId: null };
-      if (!n || typeof n !== 'object') return out;
-      const safeId = (v, pre) => { const s = String(v || '').replace(/[^\w-]/g, ''); return s || notesNewId(pre); };
-      out.notebooks = (Array.isArray(n.notebooks) ? n.notebooks : []).filter(nb => nb && typeof nb === 'object').map(nb => {
-        const pages = (Array.isArray(nb.pages) ? nb.pages : []).filter(p => p && typeof p === 'object').map(p => ({
-          id: safeId(p.id, 'pg_'), title: String(p.title ?? ''), html: String(p.html || ''), updatedAt: p.updatedAt || 0
-        }));
-        if (!pages.length) pages.push(notesMakePage('Page 1'));
-        return {
-          id: safeId(nb.id, 'nb_'), title: String(nb.title ?? ''), emoji: String(nb.emoji || '📓'),
-          color: /^#[0-9a-f]{6}$/i.test(nb.color || '') ? nb.color : '#B45309',
-          paper: ['ruled', 'plain', 'dotted', 'grid'].includes(nb.paper) ? nb.paper : 'ruled',
-          font: String(nb.font || '').replace(/['"\\;<>]/g, ''), pages,
-          activePageId: pages.some(p => p.id === nb.activePageId) ? nb.activePageId : pages[0].id,
-          createdAt: nb.createdAt || Date.now()
-        };
-      });
-      out.activeId = out.notebooks.some(nb => nb.id === n.activeId) ? n.activeId : (out.notebooks[0] ? out.notebooks[0].id : null);
-      return out;
-    }
-
-    const notesEl = (id) => document.getElementById(id);
-    function notesCurNb() { return state.notes.notebooks.find(n => n.id === state.notes.activeId) || null; }
-    function notesCurPage() { const nb = notesCurNb(); return nb ? (nb.pages.find(p => p.id === nb.activePageId) || nb.pages[0]) : null; }
-    function notesSetSaved(t) { const el = notesEl('notes-saved-label'); if (el) el.textContent = t || ''; }
-    let notesMetaDirty = false, notesInited = false, notesPendingSize = 16;
-
-    /* ---- saving ---- */
-    function notesSerialize() {
-      const clone = notesEl('notes-editor').cloneNode(true);
-      clone.querySelectorAll('.note-img-selected').forEach(i => i.classList.remove('note-img-selected'));
-      const html = clone.innerHTML;
-      return (clone.textContent.trim() === '' && !clone.querySelector('img,hr,input,li')) ? '' : html;
-    }
-    function notesMarkDirty() {
-      notesDirty = true; notesSetSaved('Saving…');
-      clearTimeout(notesSaveTimer); notesSaveTimer = setTimeout(notesFlush, 600);
-    }
-    function notesMarkMetaDirty() {
-      notesMetaDirty = true; clearTimeout(notesSaveTimer); notesSaveTimer = setTimeout(notesFlush, 600);
-    }
-    function notesFlush() {
-      clearTimeout(notesSaveTimer);
-      if (!notesDirty && !notesMetaDirty) return;
-      if (notesDirty) {
-        const nb = state.notes.notebooks.find(n => n.id === notesLoadedNbId);
-        const page = nb && nb.pages.find(p => p.id === notesLoadedPageId);
-        if (page) { page.html = notesSerialize(); page.updatedAt = Date.now(); }
-      }
-      notesDirty = false; notesMetaDirty = false;
-      notesPersist();
-    }
-    function notesPersist() {
-      let ok = true;
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { ok = false; }
-      saveState();
-      notesUpdateStorageLabel();
-      if (ok) notesSetSaved('Saved ✓');
-      else { notesSetSaved('⚠ Storage full'); showToast('Storage is full — remove some photos to keep saving'); }
-    }
-    function notesUpdateStorageLabel() {
-      const el = notesEl('notes-storage-label'); if (!el) return;
-      let mb = 0; try { mb = JSON.stringify(state).length / 1048576; } catch (e) {}
-      el.textContent = `Folio data on this device: ${mb.toFixed(1)} MB of ~5 MB. Big photos use the most space.`;
-      el.style.color = mb > 4 ? '#dc2626' : '';
-    }
-
-    /* ---- rendering ---- */
-    function renderNotesView() {
-      notesInitOnce();
-      notesFlush();
-      const N = state.notes, has = N.notebooks.length > 0;
-      const empty = notesEl('notes-empty'), main = notesEl('notes-main');
-      empty.classList.toggle('hidden', has); empty.classList.toggle('flex', !has);
-      main.classList.toggle('hidden', !has);
-      if (!N.notebooks.some(n => n.id === N.activeId)) N.activeId = has ? N.notebooks[0].id : null;
-      notesRenderList(); notesUpdateStorageLabel();
-      if (!has) { notesLoadedNbId = null; notesLoadedPageId = null; return; }
-      notesRenderHeader(); notesRenderPagesBar(); notesLoadEditor();
-    }
-    function notesRenderList() {
-      const ul = notesEl('notes-notebook-list'), N = state.notes;
-      ul.innerHTML = N.notebooks.map(nb => {
-        const act = nb.id === N.activeId, c = escapeHtml(nb.color);
-        return `<li class="shrink-0 md:shrink"><button type="button" onclick="notesSelectNotebook('${nb.id}')"
-          class="w-full text-left flex items-center gap-2.5 px-3 py-2.5 rounded-xl ${act ? 'bg-[var(--bg-surface)] shadow-sm' : 'hover:bg-[var(--bg-surface)]'}"
-          style="border:${act ? '1.5px solid var(--text-primary)' : '1px solid var(--border-hairline)'}; ${act ? `border-left:5px solid ${c};` : ''}">
-          <span class="text-2xl leading-none">${escapeHtml(nb.emoji || '📓')}</span>
-          <span class="min-w-0"><span class="block font-bold text-[15px] truncate">${escapeHtml(nb.title || 'Untitled notebook')}</span>
-          <span class="block font-mono text-[10px] text-gray-400">${nb.pages.length} page${nb.pages.length === 1 ? '' : 's'}</span></span></button></li>`;
-      }).join('');
-    }
-    function notesRenderColors() {
-      const nb = notesCurNb(); if (!nb) return;
-      notesEl('notes-nb-colors').innerHTML = NOTE_COLORS.map(c =>
-        `<button type="button" onclick="notesSetNbField('color','${c}')" title="${c}" class="w-6 h-6 rounded-full shrink-0"
-          style="background:${c}; border:2px solid ${nb.color.toLowerCase() === c.toLowerCase() ? 'var(--text-primary)' : 'transparent'}; box-shadow:0 0 0 1px var(--bg-surface) inset"></button>`).join('');
-    }
-    function notesRenderHeader() {
-      const nb = notesCurNb(); if (!nb) return;
-      notesEl('notes-nb-emoji').value = nb.emoji || '📓';
-      notesEl('notes-nb-title').value = nb.title;
-      notesEl('notes-nb-paper').value = nb.paper;
-      notesEl('notes-nb-font').value = nb.font || '';
-      if (notesEl('notes-nb-font').value !== (nb.font || '')) notesEl('notes-nb-font').value = '';
-      notesRenderColors();
-    }
-    function notesRenderPagesBar() {
-      const nb = notesCurNb(); if (!nb) return;
-      const bar = notesEl('notes-pages-bar');
-      bar.innerHTML = nb.pages.map(p => {
-        const act = p.id === nb.activePageId, label = escapeHtml(p.title || 'Untitled');
-        return `<div class="shrink-0 flex items-center rounded-t-lg border border-[var(--border-hairline)] ${act ? 'bg-[var(--bg-surface)] font-bold' : 'bg-[var(--bg-subtle)] text-gray-500'}"
-          style="${act ? `border-top:3px solid ${escapeHtml(nb.color)};` : ''}">
-          <button type="button" onclick="notesSelectPage('${p.id}')" class="px-4 py-2 text-sm max-w-[180px] truncate">${label}</button>
-          ${act && nb.pages.length > 1 ? `<button type="button" onclick="notesDeletePage('${p.id}')" title="Delete this page" class="pr-2.5 text-gray-400 hover:text-rose-600 text-xs">✕</button>` : ''}
-        </div>`;
-      }).join('') + `<button type="button" onclick="notesAddPage()" class="nt-btn shrink-0" style="height:38px;border-radius:10px">+ Page</button>`;
-    }
-    function notesApplyNbStyle() {
-      const nb = notesCurNb(), ed = notesEl('notes-editor'); if (!nb) return;
-      ed.className = `note-editor note-paper-${nb.paper} mx-4 my-3 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)]`;
-      ed.style.fontFamily = nb.font ? `'${nb.font}', 'Sarabun', sans-serif` : '';
-    }
-    function notesLoadEditor() {
-      const nb = notesCurNb(), page = notesCurPage(); if (!nb || !page) return;
-      const ed = notesEl('notes-editor');
-      ed.innerHTML = sanitizeNoteHtml(page.html);
-      notesLoadedNbId = nb.id; notesLoadedPageId = page.id; notesDirty = false; notesSavedRange = null;
-      notesApplyNbStyle(); notesSelectImage(null);
-      notesEl('notes-page-title').value = page.title;
-      notesSetSaved('');
-    }
-
-    /* ---- notebook / page actions ---- */
-    function notesSelectNotebook(id) {
-      notesFlush(); state.notes.activeId = id; saveState({ localOnly: true }); renderNotesView();
-    }
-    function notesSelectPage(id) {
-      const nb = notesCurNb(); if (!nb || nb.activePageId === id) return;
-      notesFlush(); nb.activePageId = id; saveState({ localOnly: true });
-      notesRenderPagesBar(); notesLoadEditor();
-    }
-    function notesNewNotebook() {
-      notesFlush();
-      const nb = { id: notesNewId('nb_'), title: 'Untitled notebook', emoji: '📓', color: '#B45309', paper: 'ruled', font: '',
-        pages: [notesMakePage('Page 1')], activePageId: '', createdAt: Date.now() };
-      nb.activePageId = nb.pages[0].id;
-      state.notes.notebooks.push(nb); state.notes.activeId = nb.id;
-      notesPersist(); renderNotesView();
-      setTimeout(() => { notesEl('notes-editor').focus(); }, 50);
-    }
-    function notesDeleteNotebook() {
-      const nb = notesCurNb(); if (!nb) return;
-      notesFlush();
-      const copy = structuredClone(nb);
-      state.notes.notebooks = state.notes.notebooks.filter(n => n.id !== nb.id);
-      state.notes.activeId = state.notes.notebooks[0] ? state.notes.notebooks[0].id : null;
-      moveToTrash('Notebook', nb.title || 'Untitled notebook', copy);
-      renderNotesView(); showToast('Notebook moved to Trash');
-    }
-    function notesSetNbField(field, val) {
-      const nb = notesCurNb(); if (!nb) return;
-      if (field === 'font') val = String(val || '').replace(/['"\\;<>]/g, '');
-      nb[field] = val;
-      if (field === 'paper' || field === 'font') notesApplyNbStyle();
-      if (field === 'color') { notesRenderColors(); notesRenderPagesBar(); }
-      if (field !== 'paper' && field !== 'font') notesRenderList();
-      notesMarkMetaDirty();
-    }
-    function notesSetPageTitle(v) {
-      const page = notesCurPage(); if (!page) return;
-      page.title = v; notesRenderPagesBar(); notesMarkMetaDirty();
-    }
-    function notesAddPage() {
-      const nb = notesCurNb(); if (!nb) return;
-      notesFlush();
-      const p = notesMakePage('Page ' + (nb.pages.length + 1));
-      nb.pages.push(p); nb.activePageId = p.id;
-      notesPersist(); notesRenderList(); notesRenderPagesBar(); notesLoadEditor();
-      setTimeout(() => notesEl('notes-editor').focus(), 50);
-    }
-    function notesDeletePage(id) {
-      const nb = notesCurNb(); if (!nb || nb.pages.length < 2) return;
-      const p = nb.pages.find(x => x.id === id); if (!p) return;
-      if (!confirm(`Delete "${p.title || 'Untitled'}"? This cannot be undone.`)) return;
-      notesFlush();
-      const i = nb.pages.indexOf(p); nb.pages.splice(i, 1);
-      if (nb.activePageId === id) nb.activePageId = nb.pages[Math.max(0, i - 1)].id;
-      notesPersist(); notesRenderList(); notesRenderPagesBar(); notesLoadEditor();
-    }
-
-    /* ---- editor commands ---- */
-    function notesRestoreSel() {
-      const ed = notesEl('notes-editor');
-      if (document.activeElement !== ed) {
-        ed.focus();
-        const s = window.getSelection();
-        if (notesSavedRange && ed.contains(notesSavedRange.startContainer)) { s.removeAllRanges(); s.addRange(notesSavedRange); }
-        else { const r = document.createRange(); r.selectNodeContents(ed); r.collapse(false); s.removeAllRanges(); s.addRange(r); }
-      }
-    }
-    function notesFixFonts() {
-      notesEl('notes-editor').querySelectorAll('font').forEach(f => {
-        if (f.getAttribute('size') === '7') { f.style.fontSize = notesPendingSize + 'px'; f.removeAttribute('size'); }
-        const face = f.getAttribute('face');
-        if (face && !f.style.fontFamily) f.style.fontFamily = `'${face.replace(/['"\\;<>]/g, '')}', 'Sarabun', sans-serif`;
-      });
-    }
-    function notesExec(cmd, val, css) {
-      notesRestoreSel();
-      document.execCommand('styleWithCSS', false, !!css);
-      document.execCommand(cmd, false, val === undefined ? null : val);
-      notesFixFonts(); notesMarkDirty();
-    }
-    function noteCmd(cmd) { notesExec(cmd, null, false); }
-    function noteSetFont(v) {
-      const sel = notesEl('notes-font-select');
-      if (v) notesExec('fontName', v, false);
-      sel.value = '';
-    }
-    function noteSetSize(v) {
-      const sel = notesEl('notes-size-select');
-      if (v) { notesPendingSize = parseInt(v, 10) || 16; notesExec('fontSize', '7', false); }
-      sel.value = '';
-    }
-    function noteColor(cmd, val) { notesExec(cmd, val, true); }
-    function noteBlock(tag) {
-      notesRestoreSel();
-      const s = window.getSelection(); let n = s.anchorNode; if (n && n.nodeType === 3) n = n.parentNode;
-      const ed = notesEl('notes-editor');
-      if (n && ed.contains(n) && n !== ed && n.closest(tag) && tag !== 'div') tag = 'div';
-      document.execCommand('formatBlock', false, '<' + tag + '>');
-      notesMarkDirty();
-    }
-    function noteInsertCheck() {
-      notesRestoreSel();
-      document.execCommand('insertHTML', false, '<div class="note-check"><input type="checkbox"><span>&#8203;</span></div>');
-      notesMarkDirty();
-    }
-
-    /* ---- pictures ---- */
-    function notesCompress(file) {
-      return new Promise(res => {
-        const t = setTimeout(() => res(null), 20000);
-        try { compressImageDataUrl(file, (src, w, h) => { clearTimeout(t); res({ src, w, h }); }); } catch (e) { clearTimeout(t); res(null); }
-      });
-    }
-    async function notesInsertImages(files) {
-      const list = Array.from(files || []).filter(f => f && f.type && f.type.startsWith('image/'));
-      if (!list.length) { showToast('Please choose an image file'); return; }
-      notesSetSaved('Adding photo…');
-      for (const f of list) {
-        const r = await notesCompress(f);
-        if (!r) { showToast('Could not read that image'); continue; }
-        notesRestoreSel();
-        document.execCommand('insertHTML', false, `<img src="${r.src}" style="width:50%;height:auto">`);
-      }
-      notesMarkDirty();
-    }
-    function notesSelectImage(img) {
-      if (notesSelImg && notesSelImg !== img) notesSelImg.classList.remove('note-img-selected');
-      notesSelImg = img || null;
-      const bar = notesEl('notes-img-bar');
-      bar.classList.toggle('hidden', !img); bar.classList.toggle('flex', !!img);
-      if (!img) return;
-      img.classList.add('note-img-selected');
-      const ed = notesEl('notes-editor');
-      let pct = /%/.test(img.style.width) ? parseInt(img.style.width, 10) : Math.round(img.getBoundingClientRect().width / Math.max(1, ed.clientWidth) * 100);
-      pct = Math.max(10, Math.min(100, pct || 50));
-      notesEl('notes-img-size').value = pct; notesEl('notes-img-size-label').textContent = pct + '%';
-    }
-    function notesImgSize(v) {
-      if (!notesSelImg) return;
-      notesSelImg.style.width = v + '%'; notesSelImg.style.height = 'auto';
-      notesEl('notes-img-size-label').textContent = v + '%'; notesMarkDirty();
-    }
-    function notesImgAlign(mode) {
-      const im = notesSelImg; if (!im) return;
-      im.style.float = ''; im.style.display = ''; im.style.margin = '';
-      if (mode === 'left') { im.style.float = 'left'; im.style.margin = '4px 16px 8px 0'; }
-      else if (mode === 'right') { im.style.float = 'right'; im.style.margin = '4px 0 8px 16px'; }
-      else if (mode === 'center') { im.style.display = 'block'; im.style.margin = '8px auto'; }
-      notesMarkDirty();
-    }
-    function notesImgDelete() {
-      if (!notesSelImg) return;
-      notesSelImg.remove(); notesSelectImage(null); notesMarkDirty();
-    }
-
-    /* ---- one-time wiring ---- */
-    function notesInitOnce() {
-      if (notesInited) return; notesInited = true;
-      const ed = notesEl('notes-editor');
-      const fontOpts = NOTE_FONTS.map(([v, l]) => `<option value="${v}" style="font-family:'${v}'">${l}</option>`).join('');
-      notesEl('notes-nb-font').innerHTML = `<option value="">Default font</option>` + fontOpts;
-      notesEl('notes-font-select').innerHTML = `<option value="">Font…</option>` + fontOpts;
-      notesEl('notes-size-select').innerHTML = `<option value="">Size</option>` + NOTE_SIZES.map(s => `<option value="${s}">${s}</option>`).join('');
-      try { document.execCommand('defaultParagraphSeparator', false, 'div'); } catch (e) {}
-
-      document.addEventListener('selectionchange', () => {
-        const s = window.getSelection();
-        if (s.rangeCount && ed.contains(s.anchorNode)) notesSavedRange = s.getRangeAt(0).cloneRange();
-      });
-      // keep the text selection when pressing toolbar buttons
-      ['notes-toolbar', 'notes-img-bar'].forEach(id => notesEl(id).addEventListener('mousedown', e => { if (e.target.closest('button')) e.preventDefault(); }));
-
-      ed.addEventListener('input', () => {
-        if (ed.innerHTML === '<br>' || ed.innerHTML === '<div><br></div>') ed.innerHTML = '';
-        notesFixFonts(); notesMarkDirty();
-      });
-      ed.addEventListener('blur', () => notesFlush());
-      ed.addEventListener('change', e => {
-        const t = e.target;
-        if (t && t.tagName === 'INPUT' && t.type === 'checkbox') { if (t.checked) t.setAttribute('checked', ''); else t.removeAttribute('checked'); notesMarkDirty(); }
-      });
-      ed.addEventListener('click', e => { notesSelectImage(e.target && e.target.tagName === 'IMG' ? e.target : null); });
-      document.addEventListener('mousedown', e => {
-        if (notesSelImg && !e.target.closest('#notes-editor') && !e.target.closest('#notes-img-bar')) notesSelectImage(null);
-      });
-      ed.addEventListener('paste', e => {
-        const cd = e.clipboardData; if (!cd) return;
-        const files = Array.from(cd.files || []).filter(f => f.type.startsWith('image/'));
-        if (files.length) { e.preventDefault(); notesInsertImages(files); return; }
-        const html = cd.getData('text/html');
-        if (html) { e.preventDefault(); document.execCommand('insertHTML', false, sanitizeNoteHtml(html)); notesMarkDirty(); }
-      });
-      ed.addEventListener('drop', e => {
-        const files = Array.from((e.dataTransfer && e.dataTransfer.files) || []).filter(f => f.type.startsWith('image/'));
-        if (!files.length) return;
-        e.preventDefault();
-        let r = null;
-        if (document.caretRangeFromPoint) r = document.caretRangeFromPoint(e.clientX, e.clientY);
-        if (r && ed.contains(r.startContainer)) notesSavedRange = r;
-        ed.focus();
-        if (notesSavedRange) { const s = window.getSelection(); s.removeAllRanges(); s.addRange(notesSavedRange); }
-        notesInsertImages(files);
-      });
-      window.addEventListener('pagehide', notesFlush);
-      document.addEventListener('visibilitychange', () => { if (document.hidden) notesFlush(); });
-    }
-
+    
     /* UTILITIES & INITIALIZATION */
     function escapeHtml(str) {
       return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
