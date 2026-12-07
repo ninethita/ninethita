@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ninethita's Folio — Personal Binder Planner Workbench</title>
+  <title>My Folio — Personal Binder Planner Workbench</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&family=Caveat:wght@500;600;700&family=Imperial+Script&family=JetBrains+Mono:wght@400;500;600;700&family=Reenie+Beanie&family=Sarabun:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Special+Elite&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&family=Caveat:wght@500;600;700&family=Imperial+Script&family=JetBrains+Mono:wght@400;500;600;700&family=Reenie+Beanie&family=Sarabun:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Special+Elite&family=Kanit:wght@300;400;500;600&family=Prompt:wght@300;400;500;600&family=Mitr:wght@300;400;500&family=Niramit:wght@300;400;500;600&family=Mali:wght@300;400;500;600&family=Itim&family=Sriracha&family=Pridi:wght@300;400;500;600&family=Charmonman:wght@400;700&family=Dancing+Script:wght@500;700&family=Playfair+Display:wght@400;600;700&display=swap" rel="stylesheet" />
 
   <script>
     const MONO = {50:'#fafafa',100:'#f4f4f5',200:'#e4e4e7',300:'#d4d4d8',400:'#a1a1aa',500:'#52525b',600:'#27272a',700:'#18181b',800:'#09090b',900:'#000000',950:'#000000'};
@@ -75,6 +75,45 @@
       --rule-line: rgba(243, 244, 246, 0.045);
       --sheet-shadow: 0 4px 14px rgba(0, 0, 0, 0.45), 0 14px 32px -8px rgba(0, 0, 0, 0.65);
     }
+
+
+    /* ===== FREE NOTES ===== */
+    :root { --note-rule: rgba(24, 24, 27, 0.13); --note-dot: rgba(24, 24, 27, 0.25); }
+    html.dark { --note-rule: rgba(243, 244, 246, 0.14); --note-dot: rgba(243, 244, 246, 0.28); }
+    .nt-btn {
+      min-width: 32px; height: 32px; padding: 0 9px; border-radius: 8px; flex-shrink: 0;
+      border: 1px solid var(--border-hairline); background: var(--bg-subtle); color: var(--text-primary);
+      font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; transition: border-color .15s, background .15s;
+    }
+    .nt-btn:hover { border-color: var(--text-secondary); }
+    .nt-btn:active { transform: scale(.96); }
+    .nt-select {
+      height: 32px; padding: 0 6px; border-radius: 8px; flex-shrink: 0; max-width: 150px;
+      border: 1px solid var(--border-hairline); background: var(--bg-subtle); color: var(--text-primary); font-size: 14px;
+    }
+    .nt-sep { width: 1px; height: 22px; background: var(--border-hairline); flex-shrink: 0; margin: 0 3px; }
+    .note-editor {
+      min-height: 56vh; padding: 14px 22px 40px; outline: none; font-size: 19px; line-height: 32px;
+      display: flow-root; overflow-wrap: anywhere; color: var(--text-primary); caret-color: var(--accent-color);
+    }
+    .note-editor:empty::before { content: attr(data-placeholder); color: var(--text-secondary); opacity: .55; pointer-events: none; }
+    .note-editor h1 { font-size: 2em; line-height: 1.3; font-weight: 700; margin: 6px 0; }
+    .note-editor h2 { font-size: 1.5em; line-height: 1.35; font-weight: 700; margin: 4px 0; }
+    .note-editor h3 { font-size: 1.2em; line-height: 1.4; font-weight: 700; }
+    .note-editor ul { list-style: disc; padding-left: 1.6em; }
+    .note-editor ol { list-style: decimal; padding-left: 1.6em; }
+    .note-editor blockquote { border-left: 3px solid var(--text-secondary); padding-left: 14px; margin: 6px 0; color: var(--text-secondary); font-style: italic; }
+    .note-editor hr { border: 0; border-top: 2px dashed var(--note-rule); margin: 14px 0; }
+    .note-editor a { text-decoration: underline; color: var(--accent-color); }
+    .note-editor img { max-width: 100%; height: auto; border-radius: 8px; cursor: pointer; vertical-align: middle; box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+    .note-editor img.note-img-selected { outline: 3px solid var(--accent-color); outline-offset: 2px; }
+    .note-editor .note-check { display: flex; align-items: flex-start; gap: 8px; }
+    .note-editor .note-check input { width: 18px; height: 18px; margin-top: 7px; flex-shrink: 0; accent-color: var(--accent-color); cursor: pointer; }
+    .note-paper-plain { background: transparent; }
+    .note-paper-ruled { background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 31px, var(--note-rule) 31px, var(--note-rule) 32px); background-attachment: local; background-position: 0 14px; }
+    .note-paper-dotted { background-image: radial-gradient(var(--note-dot) 1.2px, transparent 1.4px); background-size: 24px 24px; background-attachment: local; }
+    .note-paper-grid { background-image: linear-gradient(var(--note-rule) 1px, transparent 1px), linear-gradient(90deg, var(--note-rule) 1px, transparent 1px); background-size: 28px 28px; background-attachment: local; }
 
     /* Desk Backdrop System (Customizable Wallpaper / Textures / Colors) */
     body {
@@ -681,7 +720,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2.5">
             <h1 id="workspace-brand-title" class="font-sans text-xl sm:text-2xl font-bold tracking-tight text-gray-900 dark:text-gray-100 leading-none truncate">
-              Ninethita's Folio
+              My Folio
             </h1>
             <span id="workspace-brand-subtitle" class="font-calligraphy text-2xl text-gray-500 dark:text-gray-400 hidden xl:inline truncate">
               ~ personal desk & ring binder planner ~
@@ -742,7 +781,7 @@
           <span id="theme-icon">🌙</span>
         </button>
 
-        <button onclick="openResetModal()" title="Reset Sample Data"
+        <button onclick="openResetModal()" title="Reset to blank template"
           class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-[var(--bg-subtle)] border border-[var(--border-hairline)] font-mono text-xs text-gray-500 dark:text-gray-400 hover:text-rose-600 transition active:scale-95">
           <span>↺</span>
         </button>
@@ -882,7 +921,7 @@
                         <h2 class="font-mono text-base font-bold tracking-tight text-gray-900 dark:text-gray-100">THIS WEEK</h2>
                       </div>
                       <div class="text-right">
-                        <span id="planner-date-badge" class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-[var(--bg-subtle)] text-gray-900 dark:text-gray-100">DEC 06</span>
+                        <span id="planner-date-badge" class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-[var(--bg-subtle)] text-gray-900 dark:text-gray-100"></span>
                         <span id="planner-day-name" class="block font-mono text-[10px] text-gray-500 mt-0.5">SUNDAY</span>
                       </div>
                     </div>
@@ -939,7 +978,7 @@
                           <div class="flex items-center gap-2">
                             <span class="font-calligraphy text-2xl font-bold" style="color: var(--accent-color);">Daily Log</span>
                             <span class="text-gray-400 text-xs">•</span>
-                            <span id="notebook-full-date" class="font-mono text-xs text-gray-500 dark:text-gray-400">Sunday, December 6, 2026</span>
+                            <span id="notebook-full-date" class="font-mono text-xs text-gray-500 dark:text-gray-400"></span>
                           </div>
                           <h2 class="font-display text-2xl sm:text-3xl font-bold tracking-tight text-gray-900 dark:text-gray-100 mt-0.5">
                             Today's Priorities
@@ -1002,8 +1041,8 @@
                     </div>
 
                     <div class="pt-4 mt-4 border-t border-[var(--border-hairline)] flex items-center justify-between font-mono text-[10px] text-gray-400">
-                      <span>NINETHITA'S FOLIO — RING BINDER EDITION</span>
-                      <span id="notebook-page-num">PAGE 340 / 365</span>
+                      <span>MY FOLIO — RING BINDER EDITION</span>
+                      <span id="notebook-page-num"></span>
                     </div>
                   </div>
                 </div>
@@ -1067,9 +1106,9 @@
                         class="px-2 py-0.5 rounded bg-[var(--bg-subtle)] hover:bg-gray-900 hover:text-white dark:hover:bg-white dark:hover:text-gray-900 border border-[var(--border-hairline)] font-mono text-[10px] transition">
                         ✦ Plan day
                       </button>
-                      <button type="button" onclick="triggerAiChip('Suggest 3 viral TikTok vlog hook ideas')"
+                      <button type="button" onclick="triggerAiChip('Suggest 3 short-video hook ideas')"
                         class="px-2 py-0.5 rounded bg-[var(--bg-subtle)] hover:bg-gray-900 hover:text-white dark:hover:bg-white dark:hover:text-gray-900 border border-[var(--border-hairline)] font-mono text-[10px] transition">
-                        ✦ TikTok hooks
+                        ✦ Content ideas
                       </button>
                       <button type="button" onclick="triggerAiChip('Give me a quick money saving tip for my budget')"
                         class="px-2 py-0.5 rounded bg-[var(--bg-subtle)] hover:bg-gray-900 hover:text-white dark:hover:bg-white dark:hover:text-gray-900 border border-[var(--border-hairline)] font-mono text-[10px] transition">
@@ -1117,7 +1156,7 @@
                   <div class="flex items-center gap-3">
                     <div>
                       <span class="font-mono text-[10px] uppercase tracking-[0.2em] text-blue-600 dark:text-blue-400 font-bold">Monthly Desk Calendar</span>
-                      <h2 id="cal-month-title" class="font-display text-2xl sm:text-3xl font-bold text-gray-900 dark:text-gray-100">December 2026</h2>
+                      <h2 id="cal-month-title" class="font-display text-2xl sm:text-3xl font-bold text-gray-900 dark:text-gray-100"></h2>
                     </div>
 
                     <div class="flex items-center gap-1 ml-2">
@@ -1201,7 +1240,7 @@
                   <div class="flex items-center gap-3">
                     <div class="w-11 h-11 rounded-xl bg-gray-900 dark:bg-white text-white dark:text-gray-900 flex items-center justify-center text-xl shadow-xs">💵</div>
                     <div>
-                      <span class="font-mono text-[11px] text-gray-400">ninethita *(2 0 2 6)* / finance Ledger</span>
+                      <span class="font-mono text-[11px] text-gray-400">my folio / finance ledger</span>
                       <h2 class="font-display text-2xl sm:text-3xl font-bold tracking-tight text-gray-900 dark:text-gray-100">finance Tracker</h2>
                     </div>
                   </div>
@@ -1214,7 +1253,10 @@
 
             <div class="rounded-2xl p-4 mb-6 bg-[var(--bg-surface)] border border-[var(--border-hairline)] relative">
               <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
-                <div class="bg-gray-900 dark:bg-gray-100 text-white dark:text-gray-900 px-3 py-1.5 rounded-md font-display text-sm font-bold">Income & Expense Summary</div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <div class="bg-gray-900 dark:bg-gray-100 text-white dark:text-gray-900 px-3 py-1.5 rounded-md font-display text-sm font-bold">Income & Expense Summary</div>
+                  <span id="fin-sum-month-filter-badge" class="hidden items-center gap-1.5 px-2.5 py-1 rounded-md bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 font-mono text-[11px] font-bold"></span>
+                </div>
                 <div class="inline-flex p-0.5 rounded-lg bg-[var(--bg-subtle)] border border-[var(--border-hairline)] font-mono text-xs font-bold">
                   <button type="button" id="fin-sum-btn-day" onclick="setFinanceSummaryMode('day')" class="px-3 py-1 rounded-md transition">Daily</button>
                   <button type="button" id="fin-sum-btn-month" onclick="setFinanceSummaryMode('month')" class="px-3 py-1 rounded-md transition">Monthly</button>
@@ -1224,7 +1266,7 @@
                 <table class="w-full text-left border-collapse">
                   <thead>
                     <tr class="border-b border-[var(--border-hairline)] font-mono text-[11px] text-gray-400">
-                      <th id="fin-sum-th-period" class="py-2 pr-2">Date</th><th class="py-2 px-2 text-right">↓ Received</th><th class="py-2 px-2 text-right">↑ Spent</th><th class="py-2 pl-2 text-right">Net</th>
+                      <th id="fin-sum-th-period" class="py-2 pr-2">Date / Period</th><th class="py-2 px-2 text-right">↓ Received</th><th class="py-2 px-2 text-right">↑ Spent</th><th class="py-2 pl-2 text-right">Net</th>
                     </tr>
                   </thead>
                   <tbody id="fin-summary-tbody" class="divide-y divide-[var(--border-hairline)] text-xs"></tbody>
@@ -1360,7 +1402,7 @@
                   <div class="flex items-center gap-3">
                     <div class="w-11 h-11 rounded-xl bg-gray-900 dark:bg-white text-white dark:text-gray-900 flex items-center justify-center text-xl shadow-xs">🥗</div>
                     <div>
-                      <span class="font-calligraphy text-2xl text-gray-500 dark:text-gray-400">ninethita *(2 0 2 6)* / nutrition & recipe journal</span>
+                      <span class="font-calligraphy text-2xl text-gray-500 dark:text-gray-400">my folio / nutrition & recipe journal</span>
                       <h2 class="font-display text-2xl sm:text-3xl font-bold tracking-tight">Food log & Meal Cost Calculator</h2>
                     </div>
                   </div>
@@ -1493,7 +1535,7 @@
                     <span class="font-mono text-[10px] uppercase tracking-widest text-gray-400">Daily Schedule</span>
                     <h3 class="font-display text-lg font-bold">Meal Plan</h3>
                   </div>
-                  <input type="date" id="food-plan-date" value="2026-12-06" onchange="renderFoodLogView()" class="px-2.5 py-1.5 rounded-lg bg-[var(--bg-subtle)] border border-[var(--border-hairline)] font-mono text-xs" />
+                  <input type="date" id="food-plan-date" value="" onchange="renderFoodLogView()" class="px-2.5 py-1.5 rounded-lg bg-[var(--bg-subtle)] border border-[var(--border-hairline)] font-mono text-xs" />
                 </div>
                 <div id="meal-plan-slots" class="space-y-3"></div>
                 <div class="mt-4 p-3.5 rounded-xl bg-gray-900 dark:bg-white text-white dark:text-gray-900 flex items-center justify-between font-mono text-xs">
@@ -1602,7 +1644,7 @@
                 <div>
                   <div class="flex items-center gap-2">
                     <span class="px-2 py-0.5 rounded bg-purple-500/15 text-purple-700 dark:text-purple-300 font-mono text-[10px] font-bold uppercase tracking-wider">Creator Notebook</span>
-                    <span class="font-calligraphy text-xl text-gray-500">@ninethita</span>
+                    <span class="font-calligraphy text-xl text-gray-500">@yourname</span>
                   </div>
                   <h2 class="font-display text-2xl sm:text-3xl font-bold mt-0.5">Content Planner & Creative Moodboard</h2>
                 </div>
@@ -1720,6 +1762,111 @@
             </div>
           </section>
 
+
+          <!-- =====================================================================
+               VIEW: FREE NOTES (free-form notebooks: typing, photos, many fonts)
+               ===================================================================== -->
+          <section id="view-NOTES" class="workspace-view hidden view-animate">
+            <div class="folio-sheet rounded-2xl relative" style="overflow: clip;">
+              <div class="flex flex-col md:flex-row md:min-h-[74vh]">
+                <aside class="md:w-60 shrink-0 p-4 space-y-3 border-b md:border-b-0 md:border-r border-[var(--border-hairline)] bg-[var(--bg-subtle)]/60">
+                  <div class="flex items-start justify-between gap-2">
+                    <div>
+                      <span class="font-calligraphy text-xl text-gray-500">free notes</span>
+                      <h2 class="font-display text-xl font-bold leading-tight">My Notebooks</h2>
+                    </div>
+                    <button type="button" onclick="notesNewNotebook()" class="nt-btn">+ New</button>
+                  </div>
+                  <ul id="notes-notebook-list" class="flex md:block gap-2 overflow-x-auto md:overflow-visible md:space-y-1.5 pb-1"></ul>
+                  <p id="notes-storage-label" class="hidden md:block font-mono text-[10px] text-gray-400 leading-relaxed"></p>
+                </aside>
+
+                <div class="flex-1 min-w-0 flex flex-col">
+                  <div id="notes-empty" class="hidden flex-1 flex-col items-center justify-center gap-3 p-10 text-center">
+                    <span class="text-5xl">📓</span>
+                    <p class="font-display text-lg font-bold">No notebooks yet</p>
+                    <p class="text-sm text-gray-500">Create a notebook, then write, paste pictures and style the text any way you like.</p>
+                    <button type="button" onclick="notesNewNotebook()" class="px-4 py-2 rounded-xl bg-gray-900 dark:bg-white text-white dark:text-gray-900 font-mono text-xs font-bold">+ Create notebook</button>
+                  </div>
+
+                  <div id="notes-main" class="flex-1 flex flex-col min-w-0">
+                    <div class="flex flex-wrap items-center gap-2 p-4 pb-2">
+                      <input id="notes-nb-emoji" maxlength="4" oninput="notesSetNbField('emoji', this.value)" title="Notebook icon"
+                        class="w-12 h-10 text-center text-xl rounded-lg bg-[var(--bg-subtle)] border border-[var(--border-hairline)]" />
+                      <input id="notes-nb-title" oninput="notesSetNbField('title', this.value)" placeholder="Notebook name"
+                        class="flex-1 min-w-[140px] font-display text-xl font-bold bg-transparent border-b border-dashed border-[var(--border-hairline)] focus:outline-none py-1" />
+                      <div id="notes-nb-colors" class="flex items-center gap-1" title="Notebook color"></div>
+                      <select id="notes-nb-paper" onchange="notesSetNbField('paper', this.value)" class="nt-select" title="Paper style">
+                        <option value="ruled">Ruled</option><option value="plain">Plain</option><option value="dotted">Dotted</option><option value="grid">Grid</option>
+                      </select>
+                      <select id="notes-nb-font" onchange="notesSetNbField('font', this.value)" class="nt-select" title="Default font for this notebook"></select>
+                      <button type="button" onclick="notesDeleteNotebook()" class="nt-btn" title="Delete notebook (goes to Trash)">🗑</button>
+                    </div>
+
+                    <div class="flex items-center gap-1.5 px-4 pb-1 overflow-x-auto" id="notes-pages-bar"></div>
+
+                    <div class="flex items-center gap-2 px-4 pt-2">
+                      <input id="notes-page-title" oninput="notesSetPageTitle(this.value)" placeholder="Page title"
+                        class="flex-1 min-w-0 font-display text-2xl font-bold bg-transparent focus:outline-none" />
+                      <span id="notes-saved-label" class="font-mono text-[10px] text-gray-400 shrink-0"></span>
+                    </div>
+
+                    <div id="notes-toolbar" class="sticky top-0 z-10 mx-4 mt-2 p-1.5 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] flex items-center gap-1 overflow-x-auto shadow-sm">
+                      <button type="button" class="nt-btn" onclick="noteCmd('undo')" title="Undo">↶</button>
+                      <button type="button" class="nt-btn" onclick="noteCmd('redo')" title="Redo">↷</button>
+                      <span class="nt-sep"></span>
+                      <select id="notes-font-select" class="nt-select" onchange="noteSetFont(this.value)" title="Font"></select>
+                      <select id="notes-size-select" class="nt-select" style="max-width:70px" onchange="noteSetSize(this.value)" title="Font size"></select>
+                      <span class="nt-sep"></span>
+                      <button type="button" class="nt-btn" onclick="noteCmd('bold')" title="Bold"><b>B</b></button>
+                      <button type="button" class="nt-btn" onclick="noteCmd('italic')" title="Italic"><i>I</i></button>
+                      <button type="button" class="nt-btn" onclick="noteCmd('underline')" title="Underline"><u>U</u></button>
+                      <button type="button" class="nt-btn" onclick="noteCmd('strikeThrough')" title="Strikethrough"><s>S</s></button>
+                      <label class="nt-btn relative" title="Text color" style="cursor:pointer">A<span class="absolute bottom-1 left-2 right-2 h-[3px] rounded" style="background:#ef4444"></span>
+                        <input type="color" value="#18181b" oninput="noteColor('foreColor', this.value, this)" class="absolute inset-0 opacity-0 w-full h-full cursor-pointer" /></label>
+                      <label class="nt-btn relative" title="Highlight" style="cursor:pointer">🖍
+                        <input type="color" value="#fde68a" oninput="noteColor('hiliteColor', this.value, this)" class="absolute inset-0 opacity-0 w-full h-full cursor-pointer" /></label>
+                      <span class="nt-sep"></span>
+                      <button type="button" class="nt-btn" onclick="noteBlock('h1')" title="Heading 1">H1</button>
+                      <button type="button" class="nt-btn" onclick="noteBlock('h2')" title="Heading 2">H2</button>
+                      <button type="button" class="nt-btn" onclick="noteBlock('div')" title="Normal text">¶</button>
+                      <span class="nt-sep"></span>
+                      <button type="button" class="nt-btn" onclick="noteCmd('justifyLeft')" title="Align left">⇤</button>
+                      <button type="button" class="nt-btn" onclick="noteCmd('justifyCenter')" title="Center">↔</button>
+                      <button type="button" class="nt-btn" onclick="noteCmd('justifyRight')" title="Align right">⇥</button>
+                      <span class="nt-sep"></span>
+                      <button type="button" class="nt-btn" onclick="noteCmd('insertUnorderedList')" title="Bullet list">•≡</button>
+                      <button type="button" class="nt-btn" onclick="noteCmd('insertOrderedList')" title="Numbered list">1.</button>
+                      <button type="button" class="nt-btn" onclick="noteInsertCheck()" title="Checklist">☑</button>
+                      <button type="button" class="nt-btn" onclick="noteBlock('blockquote')" title="Quote">❝</button>
+                      <button type="button" class="nt-btn" onclick="noteCmd('insertHorizontalRule')" title="Divider">―</button>
+                      <span class="nt-sep"></span>
+                      <button type="button" class="nt-btn" onclick="document.getElementById('notes-image-input').click()" title="Insert picture">🖼 Photo</button>
+                      <button type="button" class="nt-btn" onclick="noteCmd('removeFormat')" title="Clear formatting">Tx</button>
+                      <input type="file" id="notes-image-input" accept="image/*" multiple class="hidden" onchange="notesInsertImages(this.files); this.value=''" />
+                    </div>
+
+                    <div id="notes-img-bar" class="hidden mx-4 mt-1.5 p-1.5 rounded-xl bg-[var(--bg-subtle)] border border-[var(--border-hairline)] items-center gap-2 flex-wrap font-mono text-[11px]">
+                      <span class="font-bold">Picture</span>
+                      <label class="flex items-center gap-1.5">Size
+                        <input type="range" id="notes-img-size" min="10" max="100" step="5" value="50" oninput="notesImgSize(this.value)" class="w-28" />
+                        <span id="notes-img-size-label" class="w-9">50%</span>
+                      </label>
+                      <button type="button" class="nt-btn" onclick="notesImgAlign('inline')" title="Inline with text">Inline</button>
+                      <button type="button" class="nt-btn" onclick="notesImgAlign('left')" title="Left, text wraps">◧ Left</button>
+                      <button type="button" class="nt-btn" onclick="notesImgAlign('center')" title="Centered">▣ Center</button>
+                      <button type="button" class="nt-btn" onclick="notesImgAlign('right')" title="Right, text wraps">Right ◨</button>
+                      <button type="button" class="nt-btn" onclick="notesImgDelete()" title="Remove picture">✕ Remove</button>
+                    </div>
+
+                    <div id="notes-editor" class="note-editor note-paper-ruled mx-4 my-3 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)]"
+                      contenteditable="true" spellcheck="false" data-placeholder="Start writing… พิมพ์ได้เลย"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
         </main>
       </div>
     </div>
@@ -1777,7 +1924,7 @@ service cloud.firestore {
       <!-- B) Configured, not connected -->
       <div id="sync-connect-panel" class="hidden mt-4 space-y-4 text-xs">
         <p class="text-gray-500 leading-relaxed">
-          ไม่ต้องล็อกอิน — ใช้ <strong>รหัสซิงค์</strong> เดียวกันบน MacBook และ iPhone แล้วข้อมูลทั้งหมดของ <strong>Ninethita's Folio</strong> จะตรงกันอัตโนมัติ
+          ไม่ต้องล็อกอิน — ใช้ <strong>รหัสซิงค์</strong> เดียวกันบน MacBook และ iPhone แล้วข้อมูลทั้งหมดของ <strong>My Folio</strong> จะตรงกันอัตโนมัติ
         </p>
         <button type="button" onclick="syncCreateCode()" class="w-full py-2.5 rounded-xl bg-gray-900 dark:bg-white text-white dark:text-gray-900 font-mono text-xs font-bold hover:opacity-90 transition">+ Create new sync code (เครื่องแรก)</button>
         <div class="relative flex py-1 items-center">
@@ -2007,14 +2154,14 @@ service cloud.firestore {
           </div>
           <div class="col-span-3">
             <label class="block font-mono text-[10px] uppercase text-gray-400 mb-1">Goal Title</label>
-            <input type="text" id="twg-title" required placeholder="e.g., Save THB 12,000 & Complete Clinical Prep"
+            <input type="text" id="twg-title" required placeholder="e.g., Save THB 12,000 & finish my course"
               class="w-full px-3 py-2 rounded-lg bg-[var(--bg-subtle)] border border-[var(--border-hairline)] font-bold" />
           </div>
         </div>
         <div class="grid grid-cols-2 gap-2">
           <div>
             <label class="block font-mono text-[10px] uppercase text-gray-400 mb-1">Start Date</label>
-            <input type="date" id="twg-start-date" value="2026-12-06" onchange="autoFillTwelveWeekEndDate()"
+            <input type="date" id="twg-start-date" value="" onchange="autoFillTwelveWeekEndDate()"
               class="w-full px-3 py-2 rounded-lg bg-[var(--bg-subtle)] border border-[var(--border-hairline)] font-mono font-bold" />
           </div>
           <div>
@@ -2324,7 +2471,7 @@ service cloud.firestore {
       <form id="tiktok-modal-form" class="mt-4 space-y-3 text-xs">
         <div>
           <label class="block font-mono text-[10px] uppercase text-gray-400 mb-1">Content Title / Concept</label>
-          <input type="text" id="tt-input-title" required placeholder="e.g., Clinical Rotation Morning Routine 5:30 AM" class="w-full px-3 py-2 rounded-lg bg-[var(--bg-subtle)] border border-[var(--border-hairline)]" />
+          <input type="text" id="tt-input-title" required placeholder="e.g., Morning routine vlog" class="w-full px-3 py-2 rounded-lg bg-[var(--bg-subtle)] border border-[var(--border-hairline)]" />
         </div>
         <div class="grid grid-cols-3 gap-2.5">
           <div>
@@ -2341,12 +2488,12 @@ service cloud.firestore {
           </div>
           <div>
             <label class="block font-mono text-[10px] uppercase text-gray-400 mb-1">Post Date</label>
-            <input type="date" id="tt-input-date" value="2026-12-08" class="w-full px-2.5 py-2 rounded-lg bg-[var(--bg-subtle)] border border-[var(--border-hairline)] font-mono" />
+            <input type="date" id="tt-input-date" value="" class="w-full px-2.5 py-2 rounded-lg bg-[var(--bg-subtle)] border border-[var(--border-hairline)] font-mono" />
           </div>
         </div>
         <div>
           <label class="block font-mono text-[10px] uppercase text-gray-400 mb-1">Opening Hook</label>
-          <input type="text" id="tt-input-hook" placeholder="Pack my clinical bag with me..." class="w-full px-3 py-2 rounded-lg bg-[var(--bg-subtle)] border border-[var(--border-hairline)]" />
+          <input type="text" id="tt-input-hook" placeholder="Come along with me to..." class="w-full px-3 py-2 rounded-lg bg-[var(--bg-subtle)] border border-[var(--border-hairline)]" />
         </div>
         <div>
           <label class="block font-mono text-[10px] uppercase text-gray-400 mb-1">Shot List / Script & Audio</label>
@@ -2481,12 +2628,11 @@ service cloud.firestore {
         <button onclick="closeGoogleCalModal()" class="font-mono text-gray-400 text-lg">×</button>
       </div>
       <div class="mt-4 space-y-4 text-xs">
-        <p class="leading-relaxed">Import your <code class="px-1.5 py-0.5 rounded bg-[var(--bg-subtle)] font-mono">.ics</code> calendar file from Google Calendar or sync sample events.</p>
+        <p class="leading-relaxed">Import an <code class="px-1.5 py-0.5 rounded bg-[var(--bg-subtle)] font-mono">.ics</code> calendar file exported from Google Calendar (or any calendar app).</p>
         <div class="p-3.5 rounded-xl bg-[var(--bg-subtle)] border border-[var(--border-hairline)] space-y-2">
           <span class="block font-mono text-[10px] uppercase font-bold text-gray-500">1. Import Google Calendar (.ics) File</span>
           <input type="file" id="ics-file-input" accept=".ics,text/calendar" onchange="handleIcsFileImport(event)" class="w-full font-mono text-xs" />
         </div>
-        <button type="button" onclick="simulateGoogleCalendarSync()" class="w-full py-2 rounded-lg bg-gray-900 dark:bg-white text-white dark:text-gray-900 font-mono text-xs font-bold">↻ Sync Upcoming Google Calendar Events</button>
       </div>
     </div>
   </div>
@@ -2496,7 +2642,7 @@ service cloud.firestore {
     <div class="folio-sheet rounded-2xl max-w-sm w-full p-6">
       <span class="font-mono text-[10px] uppercase tracking-widest text-rose-600 font-bold">Confirm Reset</span>
       <h3 class="font-display text-lg font-bold mt-1">Restore Default Workspace?</h3>
-      <p class="text-sm text-gray-500 mt-2 leading-relaxed">This will restore Ninethita's Folio to its default accounts, budgets, 12-week goals, and binder backdrop.</p>
+      <p class="text-sm text-gray-500 mt-2 leading-relaxed">This will erase ALL data in this folio on this device (and in the cloud, if sync is on) and restore the blank starter template.</p>
       <div class="flex justify-end gap-2 mt-5">
         <button onclick="closeResetModal()" class="px-4 py-2 rounded-lg border border-[var(--border-hairline)] font-mono text-xs">Cancel</button>
         <button onclick="confirmResetDemoData()" class="px-4 py-2 rounded-lg bg-rose-600 text-white font-mono text-xs font-bold">Reset Folio</button>
@@ -2735,7 +2881,7 @@ service cloud.firestore {
       const local = window.getFolioState();
       if ((local._updatedAt || 0) >= remote._updatedAt) return;   // local became newer meanwhile
       const ae = document.activeElement;
-      const typing = ae && (ae.tagName === 'TEXTAREA' || (ae.tagName === 'INPUT' && !['checkbox', 'radio', 'button', 'range', 'color', 'file', 'submit'].includes(ae.type)));
+      const typing = ae && (ae.isContentEditable || ae.tagName === 'TEXTAREA' || (ae.tagName === 'INPUT' && !['checkbox', 'radio', 'button', 'range', 'color', 'file', 'submit'].includes(ae.type)));
       if (typing && tries < 8) { setTimeout(() => applyRemote(remote, tries + 1), 1500); return; }
       if (backupPending) {
         if ((local._updatedAt || 0) > 0) lsSet(LS_BACKUP, JSON.stringify(local));
@@ -2894,7 +3040,13 @@ service cloud.firestore {
   </script>
 
   <script>
-    const STORAGE_KEY = 'ninethitas_folio_binder_v8';
+    const STORAGE_KEY = 'ninethitas_folio_binder_v9';
+
+    function todayIso() {
+      const d = new Date();
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+    ['food-plan-date', 'twg-start-date', 'tt-input-date'].forEach(id => { const el = document.getElementById(id); if (el) el.value = todayIso(); });
 
     /* LANGUAGE tab removed completely */
     const DEFAULT_PAGES = [
@@ -2904,6 +3056,7 @@ service cloud.firestore {
       { id: 'FOOD', title: 'FOOD LOG', emoji: '🥗', dotColor: '#71717A', builtin: true },
       { id: 'TWELVEWEEK', title: '12-WEEK PLAN', emoji: '🎯', dotColor: '#52525B', builtin: true },
       { id: 'CONTENT', title: 'CONTENT', emoji: '🎬', dotColor: '#A1A1AA', builtin: true },
+      { id: 'NOTES', title: 'FREE NOTES', emoji: '📓', dotColor: '#52525B', builtin: true },
       { id: 'ARCHIVE', title: 'ARCHIVE', emoji: '🗂', dotColor: '#6B7280', builtin: true }
     ];
 
@@ -2927,7 +3080,7 @@ service cloud.firestore {
     const DEFAULT_STATE = {
       theme: 'light',
       sfxEnabled: true,
-      brandTitle: "Ninethita's Folio",
+      brandTitle: "My Folio",
       brandEmoji: '🦋',
       brandSubtitle: '~ personal desk & ring binder planner ~',
       fontBody: "'TH Sarabun PSK', 'TH Sarabun New', 'Sarabun', sans-serif",
@@ -2941,224 +3094,55 @@ service cloud.firestore {
       pages: structuredClone(DEFAULT_PAGES),
       customPagesData: {},
       activeMainTab: 'TODAY',
-      selectedDay: 'SUN',
+      selectedDay: ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'][new Date().getDay()],
       taskFilter: 'ALL',
       tiktokFilter: 'ALL',
-      intention: 'Complete OR rotation prep & film aesthetic morning coffee TikTok.',
-      stickyNote: '• Transfer THB 700 to เงินเก็บ (ห้ามใช้)\n• Edit Sunday vlog clip before 8:00 PM\n• Check December dorm fee receipt',
+      intention: '',
+      stickyNote: '',
 
       customTags: [
         { id: 'tag_work', name: 'WORK', color: '#374151' },
         { id: 'tag_personal', name: 'PERSONAL', color: '#71717A' },
-        { id: 'tag_tiktok', name: 'TIKTOK', color: '#52525B' },
+        { id: 'tag_content', name: 'CONTENT', color: '#52525B' },
         { id: 'tag_urgent', name: 'URGENT', color: '#27272A' }
       ],
 
       habits: [
-        { id: 'h1', icon: '💧', label: 'Hydrate 2L', color: '#71717A', done: true },
-        { id: 'h2', icon: '🧴', label: 'Skincare AM/PM', color: '#71717A', done: true },
-        { id: 'h3', icon: '📖', label: 'Study 1 Hr', color: '#3F3F46', done: false },
-        { id: 'h4', icon: '🛍️', label: 'No Impulse Buy', color: '#52525B', done: true }
+        { id: 'h1', icon: '💧', label: 'Drink water', color: '#71717A', done: false },
+        { id: 'h2', icon: '🧴', label: 'Skincare', color: '#71717A', done: false },
+        { id: 'h3', icon: '📖', label: 'Study / Read', color: '#3F3F46', done: false },
+        { id: 'h4', icon: '🚶', label: 'Move your body', color: '#52525B', done: false }
       ],
 
-      scheduleByDay: {
-        MON: [
-          { id: 's1', time: '08:30', text: 'Morning clinical rounds & case review', done: true },
-          { id: 's2', time: '13:00', text: 'Lecture & study notes summary', done: false }
-        ],
-        TUE: [
-          { id: 's3', time: '09:00', text: 'Lab session & group presentation prep', done: false },
-          { id: 's4', time: '17:30', text: 'Film TikTok outfit & bag check', done: false }
-        ],
-        WED: [
-          { id: 's5', time: '10:00', text: 'Mid-week budget & expense check-in', done: false }
-        ],
-        THU: [
-          { id: 's6', time: '09:30', text: 'Clinical skills practice', done: false }
-        ],
-        FRI: [
-          { id: 's7', time: '15:30', text: 'วิสัญญี — Weekly wrap-up session', done: false },
-          { id: 's8', time: '19:00', text: 'Edit & schedule weekend TikTok post', done: false }
-        ],
-        SAT: [
-          { id: 's9', time: '10:30', text: 'Cafe hopping & sourdough breakfast', done: true }
-        ],
-        SUN: [
-          { id: 's10', time: '10:00', text: 'Update finance Tracker & weekly budget', done: true },
-          { id: 's11', time: '14:00', text: 'Batch film 2 TikTok aesthetic clips', done: false },
-          { id: 's12', time: '18:30', text: 'Prepare Monday clinical scrub & kit', done: false }
-        ]
-      },
+      scheduleByDay: { MON: [], TUE: [], WED: [], THU: [], FRI: [], SAT: [], SUN: [] },
 
-      tasks: [
-        { id: 't1', text: 'Log December daily life expense (THB 707.00)', tag: 'WORK', done: true },
-        { id: 't2', text: 'Edit TikTok "Day in the Life: Clinical Rotation" transitions', tag: 'TIKTOK', done: false },
-        { id: 't3', text: 'Transfer monthly savings to เงินเก็บ (ห้ามใช้)', tag: 'PERSONAL', done: false },
-        { id: 't4', text: 'Review Friday 3:30 PM วิสัญญี schedule notes', tag: 'URGENT', done: false }
-      ],
-
-      archive: [
-        { id: 'a1', text: 'Transfer THB 1,500 to คืนน้าเหมี่ยว (10000)', tag: 'PERSONAL', completedAt: 'Dec 04' },
-        { id: 'a2', text: 'Transfer THB 1,500 to คืนแม่ (27000)', tag: 'PERSONAL', completedAt: 'Dec 03' }
-      ],
-
-      calendarEvents: [
-        { id: 'ce1', date: '2026-12-06', time: '10:00', title: 'Update Finance Tracker', color: 'emerald' },
-        { id: 'ce2', date: '2026-12-06', time: '14:00', title: 'Film TikTok Morning Routine', color: 'purple' },
-        { id: 'ce3', date: '2026-12-08', time: '09:00', title: 'Hospital Clinical Observation', color: 'blue' },
-        { id: 'ce4', date: '2026-12-11', time: '15:30', title: 'วิสัญญี (Anesthesiology Session)', color: 'blue' },
-        { id: 'ce5', date: '2026-12-15', time: '18:00', title: 'Post TikTok Vlog #14', color: 'purple' },
-        { id: 'ce6', date: '2026-12-25', time: '12:00', title: 'Dorm Fee & Internet Check', color: 'emerald' }
-      ],
+      tasks: [],
+      archive: [],
+      calendarEvents: [],
 
       finance: {
         accounts: [
-          { id: 'acc1', name: 'daily', balance: 2793.00, icon: '🏛' },
-          { id: 'acc2', name: 'personal', balance: 1028.90, icon: '🏛' },
-          { id: 'acc3', name: 'wallet', balance: 90.00, icon: '🏛' },
-          { id: 'acc4', name: 'true wallet', balance: 14.02, icon: '🏛' },
-          { id: 'acc5', name: 'dime!', balance: 0.00, icon: '◔' },
-          { id: 'acc6', name: 'เงินเก็บ (ห้ามใช้)', balance: 700.00, icon: '🏛' },
-          { id: 'acc7', name: 'คืนน้าเหมี่ยว (10000)', balance: 6500.00, icon: '🏛' },
-          { id: 'acc8', name: 'คืนแม่ (27000)', balance: 7200.00, icon: '🏛' },
-          { id: 'acc9', name: 'ใช้จ่ายอย่างอื่นที่จำเป็นจากแม่', balance: 4000.00, icon: '🏛' },
-          { id: 'acc10', name: 'others', balance: 274.83, icon: '🏛' }
+          { id: 'acc1', name: 'main account', balance: 0, icon: '🏛' },
+          { id: 'acc2', name: 'cash wallet', balance: 0, icon: '🏛' },
+          { id: 'acc3', name: 'savings', balance: 0, icon: '🏛' }
         ],
         budgets: [
-          { id: 'b1', name: 'dorm fees', amount: 9200.00, spent: 0, icon: '🏠' },
-          { id: 'b2', name: 'groceries', amount: 1787.07, spent: 1465.40, icon: '🧺' },
-          { id: 'b3', name: 'Internet', amount: 212.93, spent: 0, icon: '📶' },
-          { id: 'b4', name: 'daily life', amount: 3800.00, spent: 707.00, icon: '🧋' },
-          { id: 'b5', name: 'transportation', amount: 800.00, spent: 0, icon: '🚌' },
-          { id: 'b6', name: 'personal', amount: 3000.00, spent: 0, icon: '🧍' }
+          { id: 'b1', name: 'food', amount: 0, spent: 0, icon: '🍜' },
+          { id: 'b2', name: 'daily life', amount: 0, spent: 0, icon: '🧋' },
+          { id: 'b3', name: 'transportation', amount: 0, spent: 0, icon: '🚌' },
+          { id: 'b4', name: 'personal', amount: 0, spent: 0, icon: '🧍' }
         ],
-        expenses: [
-          { id: 'ex1', title: 'Daily essentials & food', amount: 707.00, account: 'daily', budget: 'daily life', date: 'December 6, 2026' }
-        ],
-        incomes: [
-          { id: 'in1', title: 'Interest / Cashback', amount: 8.18, account: 'personal', date: 'December 5, 2026' }
-        ],
-        transfers: [
-          { id: 'tr1', title: 'Monthly savings', amount: 700.00, from: 'personal', to: 'เงินเก็บ (ห้ามใช้)', date: 'Dec 04' },
-          { id: 'tr2', title: 'Installment repayment', amount: 1500.00, from: 'personal', to: 'คืนน้าเหมี่ยว (10000)', date: 'Dec 03' },
-          { id: 'tr3', title: 'Installment repayment', amount: 1500.00, from: 'personal', to: 'คืนแม่ (27000)', date: 'Dec 02' }
-        ]
+        expenses: [],
+        incomes: [],
+        transfers: []
       },
 
       /* 12-WEEK GOAL PLANNER: Uses calendar dates (startDate & expectedEndDate) */
-      twelveWeekPlanner: {
-        goals: [
-          {
-            id: 'tw1',
-            emoji: '📚',
-            title: 'Master Clinical Rotation & Study Case Notes',
-            category: 'Study & Growth',
-            color: '#52525B',
-            startDate: '2026-12-06',
-            expectedEndDate: '2027-02-28',
-            activeWeek: 1,
-            targetOutcome: 'Complete all 12-week clinical study modules & review summaries',
-            weeklyTodos: {
-              1: [
-                { id: 'twt1', text: 'Summarize Monday OR clinical rotation key protocols', done: true },
-                { id: 'twt2', text: 'Review Friday 3:30 PM วิสัญญี pharmacology notes', done: true },
-                { id: 'twt3', text: 'Organize digital binder flashcards for Week 1 cases', done: false }
-              ],
-              2: [
-                { id: 'twt5', text: 'Complete Week 2 clinical case presentation slides', done: false }
-              ]
-            }
-          },
-          {
-            id: 'tw2',
-            emoji: '💵',
-            title: 'Save THB 12,000 in เงินเก็บ (ห้ามใช้)',
-            category: 'Finance Milestone',
-            color: '#71717A',
-            startDate: '2026-12-01',
-            expectedEndDate: '2027-02-23',
-            activeWeek: 1,
-            targetOutcome: 'Save THB 1,000 per week across 12 weeks',
-            weeklyTodos: {
-              1: [
-                { id: 'twt7', text: 'Auto-transfer THB 1,000 to เงินเก็บ account', done: true },
-                { id: 'twt8', text: 'Prep chicken breast & rice lunches to keep food under THB 150/day', done: false },
-                { id: 'twt9', text: 'Audit weekly expenses & update monthly budget limits', done: false }
-              ],
-              2: [
-                { id: 'twt10', text: 'Transfer Week 2 THB 1,000 savings milestone', done: false }
-              ]
-            }
-          },
-          {
-            id: 'tw3',
-            emoji: '🎬',
-            title: 'Publish 12 Aesthetic Vlogs & Study Reels',
-            category: 'Creator Growth',
-            color: '#A1A1AA',
-            startDate: '2026-12-06',
-            expectedEndDate: '2027-02-28',
-            activeWeek: 1,
-            targetOutcome: 'Post 1 consistent short-form vlog every week for 12 weeks',
-            weeklyTodos: {
-              1: [
-                { id: 'twt11', text: 'Film morning clinical rotation desk & coffee B-roll', done: true },
-                { id: 'twt12', text: 'Edit transitions & add lo-fi audio track', done: false },
-                { id: 'twt13', text: 'Publish Vlog #1 & reply to comments', done: false }
-              ]
-            }
-          }
-        ]
-      },
+      twelveWeekPlanner: { goals: [] },
 
       trashBin: [],
 
-      tiktokCards: [
-        {
-          id: 'tt1',
-          platform: 'TikTok',
-          title: 'Day in the Life: OR Clinical Rotation & Study Reset',
-          status: 'Editing',
-          postDate: '2026-12-08',
-          hook: 'Come with me to the hospital at 6:00 AM + how I reset my desk after.',
-          script: '0:00 Alarm & iced americano\n0:05 Scrubs outfit check\n0:12 Hospital walk & lunch break\n0:20 Evening desk tidy & finance log',
-          coverImage: '',
-          subNotes: 'Color grade with warm bright exposure (+12). Keep clips under 1.5s.',
-          subBoardItems: [
-            { id: 'sb1', type: 'text', x: 18, y: 18, w: 210, h: 110, text: '🎥 SHOT 1–3 CHECKLIST\n• 06:00 Espresso pour (0.5x)\n• Scrubs mirror check\n• Walk to OR building' },
-            { id: 'sb2', type: 'text', x: 245, y: 24, w: 200, h: 100, text: '🎵 AUDIO & CAPTION\nLo-fi morning piano • Keep transitions snappy on beat!' }
-          ],
-          subBoardStrokes: []
-        },
-        {
-          id: 'tt2',
-          platform: 'IG Reels',
-          title: 'What’s in My Daily Clinical Tote Bag (Minimalist Edition)',
-          status: 'Filming',
-          postDate: '2026-12-11',
-          hook: 'Everything inside my everyday bag that keeps me organized on long shifts.',
-          script: 'Flatlay overhead shot on crisp white desk -> show iPad mini, Muji 0.38 pens, lip balm, hand sanitizer, dime! card.',
-          coverImage: '',
-          subNotes: 'Shoot overhead near window at 10 AM.',
-          subBoardItems: [
-            { id: 'sb3', type: 'text', x: 20, y: 20, w: 220, h: 110, text: '👜 BAG FLATLAY ITEMS\n1. iPad Mini + Apple Pencil\n2. Muji 0.38 gel pens\n3. Hand cream & lip balm' }
-          ],
-          subBoardStrokes: []
-        },
-        {
-          id: 'tt3',
-          platform: 'TikTok',
-          title: 'How I Organize My Monthly Budget in THB (Student & Grad)',
-          status: 'Idea',
-          postDate: '2026-12-15',
-          hook: 'Splitting my income into 10 accounts so I never accidentally spend my savings.',
-          script: 'Screen record Ninethita’s Folio Finance Tracker -> explain daily vs personal vs เงินเก็บ (ห้ามใช้).',
-          coverImage: '',
-          subNotes: 'Blur sensitive bank numbers before posting.',
-          subBoardItems: [],
-          subBoardStrokes: []
-        }
-      ],
+      tiktokCards: [],
 
       canvasItems: [
         {
@@ -3166,27 +3150,9 @@ service cloud.firestore {
           type: 'text',
           x: 28,
           y: 24,
-          w: 270,
-          h: 145,
-          text: '🎬 CONTENT AESTHETIC DIRECTION\n• Clean natural daylight, pure white desk background\n• Crisp 0.5x wide-angle morning clips + fast 1.2s cuts\n• Trending chill lo-fi / acoustic BGM at 12% volume'
-        },
-        {
-          id: 'cv2',
-          type: 'text',
-          x: 330,
-          y: 36,
-          w: 270,
-          h: 140,
-          text: '📌 HOOK IDEAS TO TEST THIS WEEK\n1. "3 habits that saved my semester..."\n2. "Reset my wallet & accounts with me"\n3. "Meal prep 1,450 kcal on a budget"'
-        },
-        {
-          id: 'cv3',
-          type: 'text',
-          x: 635,
-          y: 28,
-          w: 260,
+          w: 300,
           h: 130,
-          text: '🖼 MOODBOARD & SKETCH ZONE\nDrag/resize images freely, click Crop on any photo, or toggle Draw: ON to sketch!'
+          text: '🖼 MOODBOARD & SKETCH ZONE\nDrag / resize notes and images freely, or toggle Draw: ON to sketch!'
         }
       ],
 
@@ -3194,34 +3160,32 @@ service cloud.firestore {
 
       foodLog: {
         targets: { kcal: 1450, proteinPct: 30, carbsPct: 40, fatsPct: 30 },
-        ingredients: [
-          { id: 'ing1', emoji: '🥚', name: 'Egg (ไข่ไก่)', boughtGrams: 1800, boughtPrice: 135, kcalPer100: 152, proPer100: 12.6, carbPer100: 1.1, fatPer100: 10.6, toBuy: false },
-          { id: 'ing2', emoji: '🍚', name: 'Rice 5:1 (ข้าวสวย)', boughtGrams: 5000, boughtPrice: 185, kcalPer100: 360, proPer100: 7.0, carbPer100: 78.0, fatPer100: 0.8, toBuy: false },
-          { id: 'ing3', emoji: '🍈', name: 'Winter melon (ฟักเขียว)', boughtGrams: 1000, boughtPrice: 35, kcalPer100: 13, proPer100: 0.4, carbPer100: 3.0, fatPer100: 0.2, toBuy: false },
-          { id: 'ing4', emoji: '🥕', name: 'Carrot (แครอท)', boughtGrams: 1000, boughtPrice: 40, kcalPer100: 41, proPer100: 0.9, carbPer100: 9.6, fatPer100: 0.2, toBuy: true },
-          { id: 'ing5', emoji: '🥬', name: 'Red oak (ผักเรดโอ๊ค)', boughtGrams: 500, boughtPrice: 55, kcalPer100: 15, proPer100: 1.4, carbPer100: 2.9, fatPer100: 0.2, toBuy: true },
-          { id: 'ing6', emoji: '🥬', name: 'Cabbage (กะหล่ำปลี)', boughtGrams: 1000, boughtPrice: 35, kcalPer100: 25, proPer100: 1.3, carbPer100: 5.8, fatPer100: 0.1, toBuy: false },
-          { id: 'ing7', emoji: '🥒', name: 'Cucumber (แตงกวา)', boughtGrams: 1000, boughtPrice: 30, kcalPer100: 15, proPer100: 0.7, carbPer100: 3.6, fatPer100: 0.1, toBuy: false },
-          { id: 'ing8', emoji: '🍗', name: 'Boiled chicken breast (อกไก่ต้ม)', boughtGrams: 2000, boughtPrice: 180, kcalPer100: 165, proPer100: 31.0, carbPer100: 0.0, fatPer100: 3.6, toBuy: true },
-          { id: 'ing9', emoji: '🍗', name: 'Chicken wingette (ปีกกลางไก่)', boughtGrams: 1000, boughtPrice: 115, kcalPer100: 220, proPer100: 19.0, carbPer100: 0.0, fatPer100: 15.0, toBuy: false },
-          { id: 'ing10', emoji: '🥩', name: 'Pork jowl / neck (คอหมู)', boughtGrams: 1000, boughtPrice: 190, kcalPer100: 300, proPer100: 17.0, carbPer100: 0.0, fatPer100: 25.0, toBuy: false },
-          { id: 'ing11', emoji: '🥩', name: 'Sliced pork neck (สันคอหมูสไลซ์)', boughtGrams: 1000, boughtPrice: 175, kcalPer100: 250, proPer100: 18.0, carbPer100: 0.0, fatPer100: 19.0, toBuy: false },
-          { id: 'ing12', emoji: '🥩', name: 'Minced pork (หมูสับ)', boughtGrams: 1000, boughtPrice: 145, kcalPer100: 250, proPer100: 18.5, carbPer100: 0.0, fatPer100: 19.0, toBuy: false },
-          { id: 'ing13', emoji: '🍣', name: 'Salmon fillet (ปลาแซลมอน)', boughtGrams: 1000, boughtPrice: 490, kcalPer100: 208, proPer100: 20.0, carbPer100: 0.0, fatPer100: 13.0, toBuy: true },
-          { id: 'ing14', emoji: '🍶', name: 'Roasted sesame dressing (น้ำสลัดงาคั่ว)', boughtGrams: 500, boughtPrice: 95, kcalPer100: 375, proPer100: 2.5, carbPer100: 14.0, fatPer100: 34.0, toBuy: false },
-          { id: 'ing15', emoji: '🍲', name: 'Egg tofu (เต้าหู้ไข่)', boughtGrams: 600, boughtPrice: 48, kcalPer100: 60, proPer100: 5.0, carbPer100: 2.0, fatPer100: 3.5, toBuy: false }
-        ],
-        meals: [
-          { id: 'm1', emoji: '🥗', name: 'สลัดอกไก่ (Chicken Breast Salad)', items: [{ ingId: 'ing8', grams: 120 }, { ingId: 'ing5', grams: 80 }, { ingId: 'ing14', grams: 15 }] },
-          { id: 'm2', emoji: '🍲', name: 'ต้มยำน้ำใส หมูสับ เต้าหู้ไข่', items: [{ ingId: 'ing12', grams: 80 }, { ingId: 'ing15', grams: 120 }, { ingId: 'ing6', grams: 50 }] },
-          { id: 'm3', emoji: '🥩', name: 'คอหมูย่าง (Grilled Pork Neck)', items: [{ ingId: 'ing10', grams: 200 }] },
-          { id: 'm4', emoji: '🥚', name: 'ไข่ต้ม 2 ฟอง (2 Boiled Eggs)', items: [{ ingId: 'ing1', grams: 110 }] },
-          { id: 'm5', emoji: '🍚', name: 'ข้าวสวย 1 ถ้วย (Steamed Rice)', items: [{ ingId: 'ing2', grams: 100 }] }
-        ],
-        mealPlanByDate: {
-          '2026-12-06': { Breakfast: ['m4'], Lunch: ['m2', 'm5'], Dinner: ['m1', 'm4'], Snack: [] }
+        ingredients: [],
+        meals: [],
+        mealPlanByDate: {}
+      },
+
+      /* FREE NOTES */
+      activeNotebookId: 'nb_welcome',
+      notebooks: [
+        {
+          id: 'nb_welcome',
+          emoji: '📓',
+          title: 'My First Notebook',
+          color: '#52525B',
+          paper: 'ruled',
+          font: '',
+          activePageId: 'np_welcome',
+          pages: [
+            {
+              id: 'np_welcome',
+              title: 'Welcome ✨',
+              updatedAt: 0,
+              html: '<h1>Welcome to Free Notes ✨</h1><div>Write anything here — พิมพ์อะไรก็ได้ เปลี่ยนฟอนต์ ใส่รูป ทำเช็กลิสต์ได้เลย</div><div><br></div><div class="note-check"><input type="checkbox"> Try a different font from the toolbar</div><div class="note-check"><input type="checkbox"> Add a picture with the 🖼 button (you can also paste or drag one in)</div><div class="note-check"><input type="checkbox"> Create your own notebook with “+ New”</div>'
+            }
+          ]
         }
-      }
+      ]
     };
 
     let state = normalizeState(loadRawLocalState());
@@ -3236,7 +3200,7 @@ service cloud.firestore {
     }
 
     function addDaysToIsoDate(isoStr, daysToAdd) {
-      const base = new Date((isoStr || '2026-12-06') + 'T00:00:00');
+      const base = new Date((isoStr || todayIso()) + 'T00:00:00');
       if (isNaN(base.getTime())) return '2027-02-28';
       base.setDate(base.getDate() + daysToAdd);
       return base.toISOString().slice(0, 10);
@@ -3270,7 +3234,7 @@ service cloud.firestore {
 
       // Normalize 12-week goals so every goal has startDate & expectedEndDate
       (merged.twelveWeekPlanner.goals || []).forEach(g => {
-        if (!g.startDate) g.startDate = '2026-12-06';
+        if (!g.startDate) g.startDate = todayIso();
         if (!g.expectedEndDate) g.expectedEndDate = addDaysToIsoDate(g.startDate, 84);
         if (!g.activeWeek || g.activeWeek < 1 || g.activeWeek > 12) g.activeWeek = 1;
         if (!g.weeklyTodos) g.weeklyTodos = {};
@@ -3285,7 +3249,9 @@ service cloud.firestore {
       if (!localOnly) state._updatedAt = Math.max(Date.now(), (state._updatedAt || 0) + 1);
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {}
+      } catch (e) {
+        if (!window.__storageWarned && typeof showToast === 'function') { window.__storageWarned = true; showToast('Device storage is full — remove some large pictures'); }
+      }
       if (!localOnly && typeof window.pushStateToCloud === 'function') {
         window.pushStateToCloud();
       }
@@ -3421,7 +3387,7 @@ service cloud.firestore {
       const accSubEl = document.getElementById('sum-card-accounts-sub');
       if (accSubEl) accSubEl.textContent = `Across ${accounts.length} active accounts`;
 
-      const planDate = (document.getElementById('food-plan-date')?.value) || '2026-12-06';
+      const planDate = (document.getElementById('food-plan-date')?.value) || todayIso();
       const dayPlan = state.foodLog.mealPlanByDate?.[planDate] || { Breakfast: [], Lunch: [], Dinner: [], Snack: [] };
       let todayKcal = 0;
       ['Breakfast', 'Lunch', 'Dinner', 'Snack'].forEach(slot => {
@@ -3587,6 +3553,13 @@ service cloud.firestore {
       else if (item.category === 'Ingredient') state.foodLog.ingredients.unshift(item.payload);
       else if (item.category === 'Meal') state.foodLog.meals.unshift(item.payload);
       else if (item.category === 'Archive Item') state.archive.unshift(item.payload);
+      else if (item.category === 'Notebook') { if (!Array.isArray(state.notebooks)) state.notebooks = []; state.notebooks.push(item.payload); state.activeNotebookId = item.payload.id; }
+      else if (item.category === 'Note Page') {
+        if (!Array.isArray(state.notebooks)) state.notebooks = [];
+        let nb = nbGet(item.meta && item.meta.notebookId);
+        if (!nb) { nb = { id: noteId('nb_'), emoji: '📓', title: 'Restored notes', color: '#52525B', paper: 'ruled', font: '', activePageId: '', pages: [] }; state.notebooks.push(nb); }
+        nb.pages.push(item.payload); nb.activePageId = item.payload.id; state.activeNotebookId = nb.id;
+      }
       else if (item.category === 'Custom Page') {
         state.pages.push(item.payload.page);
         state.customPagesData[item.payload.page.id] = item.payload.data;
@@ -3735,7 +3708,7 @@ service cloud.firestore {
     function applyCustomStylesForTab(tabId) {
       const root = document.documentElement;
       const cc = getTabPalette(tabId);
-      document.getElementById('workspace-brand-title').textContent = state.brandTitle || "Ninethita's Folio";
+      document.getElementById('workspace-brand-title').textContent = state.brandTitle || "My Folio";
       document.getElementById('brand-badge-icon').textContent = state.brandEmoji || '🦋';
       const subEl = document.getElementById('workspace-brand-subtitle');
       if (subEl) subEl.textContent = state.brandSubtitle || '~ personal desk & ring binder planner ~';
@@ -3798,6 +3771,7 @@ service cloud.firestore {
     }
 
     function switchMainTab(tabId, skipSound = false) {
+      if (typeof flushNoteSave === 'function') flushNoteSave();
       if (!skipSound && state.activeMainTab !== tabId) playFolioSfx('tab');
       state.activeMainTab = tabId;
       saveState({ localOnly: true });
@@ -3825,6 +3799,7 @@ service cloud.firestore {
       else if (tabId === 'FOOD') { renderFoodLogView(); }
       else if (tabId === 'TWELVEWEEK') { renderTwelveWeekView(); }
       else if (tabId === 'CONTENT') { renderContentView(); }
+      else if (tabId === 'NOTES') { renderNotesView(); }
       else if (tabId === 'ARCHIVE') { renderArchiveTab(); }
       else if (tabId === 'TRASH') { renderTrashView(); }
       applyDecorations();
@@ -3835,7 +3810,7 @@ service cloud.firestore {
        ========================================================================== */
     function openCustomizeModal() {
       document.getElementById('cust-brand-emoji').value = state.brandEmoji || '🦋';
-      document.getElementById('cust-brand-title').value = state.brandTitle || "Ninethita's Folio";
+      document.getElementById('cust-brand-title').value = state.brandTitle || "My Folio";
       document.getElementById('cust-brand-subtitle').value = state.brandSubtitle || '~ personal desk & ring binder planner ~';
       document.getElementById('cust-font-body').value = state.fontBody;
       document.getElementById('cust-font-script').value = state.fontScript;
@@ -3880,7 +3855,7 @@ service cloud.firestore {
 
     function updateBrandIdentity() {
       state.brandEmoji = document.getElementById('cust-brand-emoji').value.trim() || '🦋';
-      state.brandTitle = document.getElementById('cust-brand-title').value.trim() || "Ninethita's Folio";
+      state.brandTitle = document.getElementById('cust-brand-title').value.trim() || "My Folio";
       state.brandSubtitle = document.getElementById('cust-brand-subtitle').value.trim();
       saveState(); applyCustomStylesForTab(state.activeMainTab);
     }
@@ -4137,7 +4112,7 @@ service cloud.firestore {
     }
 
     function computeGoalDateMetrics(goal) {
-      const start = new Date((goal.startDate || '2026-12-06') + 'T00:00:00');
+      const start = new Date((goal.startDate || todayIso()) + 'T00:00:00');
       const end = new Date((goal.expectedEndDate || addDaysToIsoDate(goal.startDate, 84)) + 'T00:00:00');
       const today = new Date();
       today.setHours(0, 0, 0, 0);
@@ -4255,7 +4230,7 @@ service cloud.firestore {
               <div class="grid grid-cols-2 gap-2.5 my-3 p-2.5 rounded-xl bg-[var(--bg-subtle)] border border-[var(--border-hairline)]">
                 <div>
                   <label class="block font-mono text-[9px] uppercase tracking-wider text-gray-400 font-bold mb-1">📅 Start Date</label>
-                  <input type="date" value="${escapeHtml(g.startDate || '2026-12-06')}"
+                  <input type="date" value="${escapeHtml(g.startDate || todayIso())}"
                     onchange="updateTwelveWeekGoalDate('${g.id}', 'startDate', this.value)"
                     class="w-full px-2 py-1 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-hairline)] font-mono text-xs font-bold focus:outline-none" />
                 </div>
@@ -4409,7 +4384,7 @@ service cloud.firestore {
     }
 
     function openNewTwelveWeekGoalModal() {
-      const todayIso = '2026-12-06';
+      const todayIso = todayIso();
       document.getElementById('twg-start-date').value = todayIso;
       document.getElementById('twg-end-date').value = addDaysToIsoDate(todayIso, 84);
       const m = document.getElementById('twelve-week-goal-modal');
@@ -4426,7 +4401,7 @@ service cloud.firestore {
       e.preventDefault();
       const title = document.getElementById('twg-title').value.trim();
       if (!title) return;
-      const startDate = document.getElementById('twg-start-date').value || '2026-12-06';
+      const startDate = document.getElementById('twg-start-date').value || todayIso();
       const expectedEndDate = document.getElementById('twg-end-date').value || addDaysToIsoDate(startDate, 84);
       state.twelveWeekPlanner.goals.unshift({
         id: 'tw_' + Date.now(),
@@ -4616,6 +4591,8 @@ service cloud.firestore {
       document.getElementById('days-left-text').textContent = `${daysLeft} days left`;
       document.getElementById('year-percent-label').textContent = `${pct}%`;
       document.getElementById('notebook-page-num').textContent = `PAGE ${dayOfYear} / ${totalDays}`;
+      const fullDateEl = document.getElementById('notebook-full-date');
+      if (fullDateEl) fullDateEl.textContent = now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
 
       const matrix = document.getElementById('year-dot-matrix');
       if (matrix && matrix.children.length === 0) {
@@ -4633,15 +4610,20 @@ service cloud.firestore {
       updateTodaySummaryCards();
     }
 
-    const WEEK_DAYS = [
-      { key: 'MON', short: 'M', full: 'MONDAY', date: 'DEC 07' },
-      { key: 'TUE', short: 'T', full: 'TUESDAY', date: 'DEC 08' },
-      { key: 'WED', short: 'W', full: 'WEDNESDAY', date: 'DEC 09' },
-      { key: 'THU', short: 'T', full: 'THURSDAY', date: 'DEC 10' },
-      { key: 'FRI', short: 'F', full: 'FRIDAY', date: 'DEC 11' },
-      { key: 'SAT', short: 'S', full: 'SATURDAY', date: 'DEC 12' },
-      { key: 'SUN', short: 'S', full: 'SUNDAY', date: 'DEC 06' }
-    ];
+    const WEEK_DAYS = (function () {
+      const base = [
+        { key: 'MON', short: 'M', full: 'MONDAY' }, { key: 'TUE', short: 'T', full: 'TUESDAY' },
+        { key: 'WED', short: 'W', full: 'WEDNESDAY' }, { key: 'THU', short: 'T', full: 'THURSDAY' },
+        { key: 'FRI', short: 'F', full: 'FRIDAY' }, { key: 'SAT', short: 'S', full: 'SATURDAY' },
+        { key: 'SUN', short: 'S', full: 'SUNDAY' }
+      ];
+      const now = new Date(); now.setHours(0, 0, 0, 0);
+      const monday = new Date(now); monday.setDate(now.getDate() - ((now.getDay() + 6) % 7));
+      return base.map((d, i) => {
+        const dt = new Date(monday); dt.setDate(monday.getDate() + i);
+        return { ...d, date: dt.toLocaleDateString('en-US', { month: 'short' }).toUpperCase() + ' ' + String(dt.getDate()).padStart(2, '0') };
+      });
+    })();
 
     function renderWeeklyPlanner() {
       const pills = document.getElementById('week-day-pills');
@@ -4790,9 +4772,9 @@ service cloud.firestore {
     /* ==========================================================================
        CALENDAR VIEW & GOOGLE CALENDAR SYNC
        ========================================================================== */
-    let calYear = 2026;
-    let calMonth = 11;
-    let selectedCalDate = '2026-12-06';
+    let calYear = new Date().getFullYear();
+    let calMonth = new Date().getMonth();
+    let selectedCalDate = todayIso();
 
     function renderCalendarView() {
       const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -4813,7 +4795,7 @@ service cloud.firestore {
         const isoDate = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
         const dayEvents = state.calendarEvents.filter(ev => ev.date === isoDate);
         const isSelected = selectedCalDate === isoDate;
-        const isToday = isoDate === '2026-12-06';
+        const isToday = isoDate === todayIso();
 
         cellsHtml += `
           <button type="button" onclick="selectCalendarDate('${isoDate}')"
@@ -4874,7 +4856,7 @@ service cloud.firestore {
       if (calMonth < 0) { calMonth = 11; calYear--; }
       renderCalendarView();
     }
-    function resetCalendarToToday() { calYear = 2026; calMonth = 11; selectedCalDate = '2026-12-06'; renderCalendarView(); }
+    function resetCalendarToToday() { const n = new Date(); calYear = n.getFullYear(); calMonth = n.getMonth(); selectedCalDate = todayIso(); renderCalendarView(); }
     function deleteCalendarEvent(id) {
       const removed = state.calendarEvents.find(e => e.id === id);
       if (removed) moveToTrash('Calendar Event', `${removed.date} ${removed.time} — ${removed.title}`, removed);
@@ -4924,22 +4906,6 @@ service cloud.firestore {
       reader.readAsText(file);
     }
 
-    function simulateGoogleCalendarSync() {
-      const samples = [
-        { date: '2026-12-09', time: '10:00', title: '[GCal] Clinical Ward Briefing', color: 'blue' },
-        { date: '2026-12-14', time: '16:00', title: '[GCal] Brand Collaboration Review', color: 'purple' }
-      ];
-      samples.forEach((s, idx) => {
-        if (!state.calendarEvents.some(ev => ev.title === s.title)) {
-          state.calendarEvents.push({ id: 'gcal_' + Date.now() + idx, ...s });
-        }
-      });
-      saveState();
-      closeGoogleCalModal();
-      document.getElementById('gcal-sync-status').innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Google Calendar Synced`;
-      renderCalendarView();
-      showToast('Synced events from Google Calendar');
-    }
 
     /* ==========================================================================
        FINANCE TRACKER VIEW & CUSTOMIZABLE ACCOUNTS / BUDGETS
@@ -5171,7 +5137,27 @@ service cloud.firestore {
       fin.migratedV2 = true;
       saveState();
     }
-    function setFinanceSummaryMode(m) { finSummaryMode = m; renderFinanceSummary(); }
+    let finSummaryMonthFilter = null;
+    function setFinanceSummaryMode(m) {
+      finSummaryMode = m;
+      if (m === 'day') finSummaryMonthFilter = null;
+      renderFinanceSummary();
+    }
+    function selectFinanceSummaryMonth(ym) {
+      finSummaryMonthFilter = (finSummaryMonthFilter === ym) ? null : ym;
+      finSummaryMode = finSummaryMonthFilter ? 'day' : 'month';
+      renderFinanceSummary();
+    }
+    function getMonthRangeText(ym, items) {
+      const dates = items
+        .map(it => finItemISO(it))
+        .filter(iso => iso && iso.slice(0, 7) === ym)
+        .sort();
+      if (!dates.length) return finMonthLabel(ym);
+      const d1 = finParseISO(dates[0]).toLocaleDateString('en-US', { day: 'numeric', month: 'short' });
+      const d2 = finParseISO(dates[dates.length - 1]).toLocaleDateString('en-US', { day: 'numeric', month: 'short' });
+      return dates[0] === dates[dates.length - 1] ? d1 : `${d1} – ${d2}`;
+    }
     function shiftBudgetMonth(delta) {
       const [y, m] = (finBudgetMonth || finLocalISO().slice(0, 7)).split('-').map(Number);
       const d = new Date(y, m - 1 + delta, 1);
@@ -5187,36 +5173,64 @@ service cloud.firestore {
       const tbody = document.getElementById('fin-summary-tbody');
       if (!tbody) return;
       const fin = state.finance;
+      const allItems = [
+        ...(fin.incomes || []).map(i => ({ ...i, _kind: 'inc' })),
+        ...(fin.expenses || []).map(e => ({ ...e, _kind: 'exp' }))
+      ].filter(it => {
+        const iso = finItemISO(it);
+        if (!iso) return false;
+        if (finSummaryMonthFilter && iso.slice(0, 7) !== finSummaryMonthFilter) return false;
+        return true;
+      });
+
+      const badge = document.getElementById('fin-sum-month-filter-badge');
+      if (badge) {
+        if (finSummaryMonthFilter) {
+          badge.classList.remove('hidden');
+          badge.classList.add('inline-flex');
+          badge.innerHTML = `<span>${finMonthLabel(finSummaryMonthFilter)} (${getMonthRangeText(finSummaryMonthFilter, allItems)})</span><button type="button" onclick="selectFinanceSummaryMonth('${finSummaryMonthFilter}')" class="hover:underline">×</button>`;
+        } else {
+          badge.classList.add('hidden');
+          badge.classList.remove('inline-flex');
+          badge.innerHTML = '';
+        }
+      }
+
       const len = finSummaryMode === 'month' ? 7 : 10;
       const groups = {};
-      const add = (item, key) => {
-        const iso = finItemISO(item); if (!iso) return;
-        const k = iso.slice(0, len);
-        (groups[k] = groups[k] || { inc: 0, exp: 0 })[key] += Number(item.amount || 0);
-      };
-      fin.incomes.forEach(i => add(i, 'inc'));
-      fin.expenses.forEach(e => add(e, 'exp'));
+      allItems.forEach(it => {
+        const k = finItemISO(it).slice(0, len);
+        if (!groups[k]) groups[k] = { inc: 0, exp: 0, count: 0 };
+        groups[k][it._kind] += Number(it.amount || 0);
+        groups[k].count += 1;
+      });
+
       const keys = Object.keys(groups).sort().reverse();
       const fmtNet = n => `${n >= 0 ? '+' : '-'}${formatMoney(Math.abs(n))}`;
-      document.getElementById('fin-sum-th-period').textContent = finSummaryMode === 'month' ? 'Month' : 'Date';
+      document.getElementById('fin-sum-th-period').textContent = finSummaryMode === 'month' ? 'Month & Range' : 'Date';
+
       tbody.innerHTML = keys.length ? keys.map(k => {
         const g = groups[k], net = g.inc - g.exp;
-        const label = finSummaryMode === 'month' ? finMonthLabel(k)
+        const label = finSummaryMode === 'month'
+          ? `<div class="font-bold">${finMonthLabel(k)}</div><div class="font-mono text-[10px] text-gray-400">${getMonthRangeText(k, allItems)} • ${g.count} items</div>`
           : finParseISO(k).toLocaleDateString('en-US', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
-        return `<tr>
+        const rowAttr = finSummaryMode === 'month' ? ` onclick="selectFinanceSummaryMonth('${k}')" title="คลิกเพื่อดูช่วงวันที่ในเดือนนี้"` : '';
+        return `<tr${rowAttr} class="${finSummaryMode === 'month' ? 'cursor-pointer hover:bg-[var(--bg-subtle)] transition' : ''}">
           <td class="py-2 pr-2 font-medium">${label}</td>
           <td class="py-2 px-2 text-right font-mono text-emerald-600">${g.inc ? formatMoney(g.inc) : '-'}</td>
           <td class="py-2 px-2 text-right font-mono text-rose-600">${g.exp ? formatMoney(g.exp) : '-'}</td>
           <td class="py-2 pl-2 text-right font-mono font-bold ${net >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${fmtNet(net)}</td>
         </tr>`;
       }).join('') : '<tr><td colspan="4" class="py-4 text-center font-mono text-gray-400">No transactions yet</td></tr>';
+
       const ti = keys.reduce((t, k) => t + groups[k].inc, 0), te = keys.reduce((t, k) => t + groups[k].exp, 0);
       document.getElementById('fin-summary-total').innerHTML =
         `<span>Received <b class="text-emerald-600">THB ${formatMoney(ti)}</b></span><span>Spent <b class="text-rose-600">THB ${formatMoney(te)}</b></span><span>Net <b>THB ${fmtNet(ti - te)}</b></span>`;
+
       const on = 'bg-gray-900 dark:bg-gray-100 text-white dark:text-gray-900';
       ['day', 'month'].forEach(m => {
         const btn = document.getElementById('fin-sum-btn-' + m);
-        btn.className = 'px-3 py-1 rounded-md transition ' + (finSummaryMode === m ? on : 'text-gray-500');
+        btn.className = 'px-3 py-1 rounded-md transition ' + (finSummaryMode === m && !finSummaryMonthFilter ? on : 'text-gray-500');
       });
     }
 
@@ -5605,7 +5619,7 @@ service cloud.firestore {
       document.getElementById('target-carb-input').value = t.carbsPct;
       document.getElementById('target-fat-input').value = t.fatsPct;
 
-      const planDate = document.getElementById('food-plan-date').value || '2026-12-06';
+      const planDate = document.getElementById('food-plan-date').value || todayIso();
       if (!fl.mealPlanByDate[planDate]) fl.mealPlanByDate[planDate] = { Breakfast: [], Lunch: [], Dinner: [], Snack: [] };
       const dayPlan = fl.mealPlanByDate[planDate];
 
@@ -5709,14 +5723,14 @@ service cloud.firestore {
     }
 
     function assignMealToSlot(slot) {
-      const planDate = document.getElementById('food-plan-date').value || '2026-12-06';
+      const planDate = document.getElementById('food-plan-date').value || todayIso();
       const mId = document.getElementById(`slot-select-${slot}`).value;
       if (!mId) return;
       state.foodLog.mealPlanByDate[planDate][slot].push(mId);
       saveState(); renderFoodLogView();
     }
     function removeMealFromSlot(slot, idx) {
-      const planDate = document.getElementById('food-plan-date').value || '2026-12-06';
+      const planDate = document.getElementById('food-plan-date').value || todayIso();
       state.foodLog.mealPlanByDate[planDate][slot].splice(idx, 1);
       saveState(); renderFoodLogView();
     }
@@ -6334,6 +6348,462 @@ service cloud.firestore {
       reader.readAsDataURL(file);
     }
 
+
+    /* ==========================================================================
+       FREE NOTES — notebooks, rich-text editor, pictures, many fonts
+       ========================================================================== */
+    const NOTE_FONTS = [
+      ['Sarabun', 'Sarabun — ไทยอ่านง่าย'], ['Anuphan', 'Anuphan'], ['Kanit', 'Kanit'], ['Prompt', 'Prompt'],
+      ['Mitr', 'Mitr'], ['Niramit', 'Niramit'], ['Mali', 'Mali — ลายมือ'], ['Itim', 'Itim — ลายมือ'],
+      ['Sriracha', 'Sriracha — ลายมือ'], ['Pridi', 'Pridi — serif'], ['Charmonman', 'Charmonman — วิจิตร'],
+      ['Caveat', 'Caveat — handwriting'], ['Reenie Beanie', 'Reenie Beanie'], ['Dancing Script', 'Dancing Script'],
+      ['Imperial Script', 'Imperial Script'], ['Playfair Display', 'Playfair Display — serif'],
+      ['Special Elite', 'Special Elite — typewriter'], ['JetBrains Mono', 'JetBrains Mono — code']
+    ];
+    const NOTE_SIZES = [12, 14, 16, 18, 20, 24, 28, 32, 40, 48, 64];
+    const NOTE_COLORS = ['#52525B', '#B45309', '#0F766E', '#1D4ED8', '#9D174D', '#6D28D9', '#15803D', '#A1A1AA'];
+    const NOTE_EMOJIS = ['📓', '📔', '📒', '📕', '📗', '📘', '📙', '🌷', '✨', '🎨', '💡', '🍃'];
+
+    let notesDirty = false, notesSaveTimer = null, notesStateTimer = null;
+    let notesLoadedNbId = null, notesLoadedPageId = null, notesSavedRange = null, notesSelImg = null;
+
+    /* ---- sanitizer: notes HTML may arrive from sync/paste, so only a safe subset is ever rendered ---- */
+    const NOTE_OK_TAGS = new Set(['B','STRONG','I','EM','U','S','STRIKE','DEL','SPAN','DIV','P','BR','H1','H2','H3','UL','OL','LI','HR','IMG','BLOCKQUOTE','FONT','A','INPUT','CODE','PRE','SUB','SUP','MARK','TABLE','TBODY','THEAD','TR','TD','TH']);
+    const NOTE_DROP_TAGS = new Set(['SCRIPT','STYLE','IFRAME','OBJECT','EMBED','LINK','META','TEMPLATE','NOSCRIPT','SVG','MATH','FORM','TEXTAREA','SELECT','BUTTON','VIDEO','AUDIO','CANVAS','BASE','TITLE','HEAD']);
+    const NOTE_OK_CSS = new Set(['font-family','font-size','font-weight','font-style','text-decoration','text-decoration-line','color','background-color','text-align','width','max-width','height','float','display','margin','margin-left','margin-right','margin-top','margin-bottom','line-height','letter-spacing']);
+    function cleanNoteStyle(styleText) {
+      return String(styleText || '').split(';').map(x => x.trim()).filter(Boolean).filter(decl => {
+        const i = decl.indexOf(':'); if (i < 0) return false;
+        const prop = decl.slice(0, i).trim().toLowerCase();
+        const val = decl.slice(i + 1).trim().toLowerCase();
+        if (!NOTE_OK_CSS.has(prop)) return false;
+        return !/url\(|expression|javascript:|@import|<|\\/.test(val);
+      }).join('; ');
+    }
+    function cleanNoteAttrs(el) {
+      const tag = el.tagName;
+      const keep = {};
+      const get = (n) => el.getAttribute(n);
+      const st = cleanNoteStyle(get('style')); if (st) keep.style = st;
+      if ((get('class') || '').split(/\s+/).includes('note-check')) keep['class'] = 'note-check';
+      if (tag === 'IMG') {
+        const src = get('src') || '';
+        if (!/^(data:image\/(png|jpe?g|gif|webp);base64,[a-z0-9+\/=]+|https?:\/\/[^\s"'<>]+)$/i.test(src)) { el.remove(); return false; }
+        keep.src = src; if (get('alt')) keep.alt = get('alt').slice(0, 200);
+      } else if (tag === 'A') {
+        const href = get('href') || '';
+        if (/^(https?:|mailto:)/i.test(href)) { keep.href = href; keep.target = '_blank'; keep.rel = 'noopener noreferrer'; }
+      } else if (tag === 'INPUT') {
+        if ((get('type') || '').toLowerCase() !== 'checkbox') { el.remove(); return false; }
+        keep.type = 'checkbox'; if (el.hasAttribute('checked')) keep.checked = '';
+      } else if (tag === 'FONT') {
+        ['face', 'size', 'color'].forEach(a => { if (get(a)) keep[a] = get(a); });
+      } else if (tag === 'TD' || tag === 'TH') {
+        ['colspan', 'rowspan'].forEach(a => { if (get(a)) keep[a] = get(a); });
+      }
+      Array.from(el.attributes).map(a => a.name).forEach(n => el.removeAttribute(n));
+      Object.keys(keep).forEach(k => el.setAttribute(k, keep[k]));
+      return true;
+    }
+    function sanitizeNoteHtml(html) {
+      const tpl = document.createElement('template');
+      tpl.innerHTML = String(html || '');
+      (function walk(parent) {
+        Array.from(parent.childNodes).forEach(node => {
+          if (node.nodeType === 3) return;
+          if (node.nodeType !== 1) { node.remove(); return; }
+          const tag = node.tagName;
+          if (NOTE_DROP_TAGS.has(tag)) { node.remove(); return; }
+          walk(node);
+          if (!NOTE_OK_TAGS.has(tag)) {
+            while (node.firstChild) parent.insertBefore(node.firstChild, node);
+            node.remove(); return;
+          }
+          cleanNoteAttrs(node);
+        });
+      })(tpl.content);
+      return tpl.innerHTML;
+    }
+
+    /* ---- data helpers ---- */
+    function noteId(prefix) { return prefix + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); }
+    function nbGet(id) { return (state.notebooks || []).find(n => n.id === id) || null; }
+    function newNotePage(title) { return { id: noteId('np_'), title: title || '', html: '', updatedAt: Date.now() }; }
+    function notesEnsure() {
+      if (!Array.isArray(state.notebooks)) state.notebooks = [];
+      if (!state.notebooks.length) return null;
+      if (!nbGet(state.activeNotebookId)) state.activeNotebookId = state.notebooks[0].id;
+      const nb = nbGet(state.activeNotebookId);
+      if (!Array.isArray(nb.pages) || !nb.pages.length) nb.pages = [newNotePage()];
+      if (!nb.pages.some(p => p.id === nb.activePageId)) nb.activePageId = nb.pages[0].id;
+      return nb;
+    }
+    function notesActivePage(nb) { return nb ? nb.pages.find(p => p.id === nb.activePageId) : null; }
+    function notesStateSoon() { clearTimeout(notesStateTimer); notesStateTimer = setTimeout(() => saveState(), 500); }
+    function notesSetSaved(text) { const el = document.getElementById('notes-saved-label'); if (el) el.textContent = text; }
+
+    function serializeNoteEditor(ed) {
+      const clone = ed.cloneNode(true);
+      clone.querySelectorAll('.note-img-selected').forEach(i => { i.classList.remove('note-img-selected'); if (!i.getAttribute('class')) i.removeAttribute('class'); });
+      return clone.innerHTML;
+    }
+    function flushNoteSave() {
+      clearTimeout(notesSaveTimer);
+      if (!notesDirty) return;
+      notesDirty = false;
+      if (window.__folioApplyingRemote) return;
+      const ed = document.getElementById('notes-editor');
+      const nb = nbGet(notesLoadedNbId);
+      const pg = nb && nb.pages.find(p => p.id === notesLoadedPageId);
+      if (!ed || !pg) return;
+      pg.html = serializeNoteEditor(ed);
+      pg.updatedAt = Date.now();
+      saveState();
+      notesSetSaved('Saved ✓');
+      notesUpdateStorageLabel();
+    }
+    function notesMarkDirty() {
+      notesDirty = true; notesSetSaved('Saving…');
+      clearTimeout(notesSaveTimer);
+      notesSaveTimer = setTimeout(flushNoteSave, 600);
+    }
+    function notesUpdateStorageLabel() {
+      const el = document.getElementById('notes-storage-label');
+      if (!el) return;
+      try {
+        const mb = (JSON.stringify(state).length / 1048576);
+        el.textContent = `Folio data on this device: ${mb.toFixed(1)} MB of ~5 MB. Big photos use the most space.`;
+      } catch (e) {}
+    }
+
+    /* ---- rendering ---- */
+    function renderNotesView() {
+      flushNoteSave();
+      const nb = notesEnsure();
+      const empty = document.getElementById('notes-empty');
+      const main = document.getElementById('notes-main');
+      renderNotebookList();
+      notesUpdateStorageLabel();
+      if (!nb) {
+        empty.classList.remove('hidden'); empty.classList.add('flex'); main.classList.add('hidden');
+        notesLoadedNbId = notesLoadedPageId = null;
+        return;
+      }
+      empty.classList.add('hidden'); empty.classList.remove('flex'); main.classList.remove('hidden');
+      renderNotebookHeader(nb);
+      renderNotePagesBar(nb);
+      notesLoadEditor(nb);
+      buildNoteToolbarOptions();
+    }
+    function renderNotebookList() {
+      const list = document.getElementById('notes-notebook-list');
+      if (!list) return;
+      list.innerHTML = (state.notebooks || []).map(nb => {
+        const active = nb.id === state.activeNotebookId;
+        return `<li class="shrink-0"><button type="button" onclick="notesSelectNotebook('${escapeHtml(nb.id)}')"
+          class="w-full flex items-center gap-2 px-2.5 py-2 rounded-xl border text-left transition ${active ? 'bg-[var(--bg-surface)] border-gray-900 dark:border-white shadow-sm' : 'bg-[var(--bg-subtle)] border-[var(--border-hairline)] hover:border-gray-400'}"
+          style="border-left: 5px solid ${escapeHtml(nb.color || '#52525B')};">
+          <span class="text-lg leading-none">${escapeHtml(nb.emoji || '📓')}</span>
+          <span class="min-w-0"><span class="block text-sm font-bold truncate max-w-[150px]">${escapeHtml(nb.title || 'Untitled')}</span>
+          <span class="block font-mono text-[10px] text-gray-400">${(nb.pages || []).length} page${(nb.pages || []).length === 1 ? '' : 's'}</span></span>
+        </button></li>`;
+      }).join('');
+    }
+    function renderNotebookHeader(nb) {
+      const $ = (id) => document.getElementById(id);
+      if (document.activeElement !== $('notes-nb-emoji')) $('notes-nb-emoji').value = nb.emoji || '';
+      if (document.activeElement !== $('notes-nb-title')) $('notes-nb-title').value = nb.title || '';
+      $('notes-nb-paper').value = nb.paper || 'ruled';
+      const fSel = $('notes-nb-font');
+      fSel.innerHTML = '<option value="">Default font</option>' + NOTE_FONTS.map(f => `<option value="${escapeHtml(f[0])}" style="font-family:'${escapeHtml(f[0])}'">${escapeHtml(f[1])}</option>`).join('');
+      fSel.value = nb.font || '';
+      $('notes-nb-colors').innerHTML = NOTE_COLORS.map(c => `<button type="button" onclick="notesSetNbField('color','${c}')" title="${c}"
+        style="width:18px;height:18px;border-radius:50%;background:${c};border:2px solid ${nb.color === c ? 'var(--text-primary)' : 'transparent'};"></button>`).join('');
+    }
+    function renderNotePagesBar(nb) {
+      const bar = document.getElementById('notes-pages-bar');
+      bar.innerHTML = nb.pages.map(p => {
+        const active = p.id === nb.activePageId;
+        return `<span class="shrink-0 inline-flex items-center rounded-t-lg border border-b-0 ${active ? 'bg-[var(--bg-surface)] border-[var(--border-hairline)] font-bold' : 'bg-[var(--bg-subtle)] border-transparent text-gray-500'}" style="${active ? 'border-top:3px solid ' + escapeHtml(nb.color || '#52525B') : ''}">
+          <button type="button" onclick="notesSelectPage('${escapeHtml(p.id)}')" class="px-3 py-1.5 text-sm max-w-[160px] truncate" data-page-tab="${escapeHtml(p.id)}">${escapeHtml(p.title || 'Untitled')}</button>
+          ${nb.pages.length > 1 ? `<button type="button" onclick="notesDeletePage('${escapeHtml(p.id)}')" title="Delete page" class="pr-2 text-gray-400 hover:text-rose-500 text-xs">×</button>` : ''}
+        </span>`;
+      }).join('') + `<button type="button" onclick="notesNewPage()" class="nt-btn shrink-0" title="Add page">+ Page</button>`;
+    }
+    function notesLoadEditor(nb) {
+      const ed = document.getElementById('notes-editor');
+      const pg = notesActivePage(nb);
+      ed.innerHTML = sanitizeNoteHtml(pg ? pg.html : '');
+      ed.className = 'note-editor note-paper-' + (nb.paper || 'ruled') + ' mx-4 my-3 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)]';
+      ed.style.fontFamily = nb.font ? `'${nb.font}', 'Sarabun', sans-serif` : '';
+      document.getElementById('notes-page-title').value = pg ? (pg.title || '') : '';
+      notesLoadedNbId = nb.id; notesLoadedPageId = pg ? pg.id : null;
+      notesDirty = false; notesSavedRange = null; notesSetSaved('');
+      notesDeselectImage();
+    }
+    function buildNoteToolbarOptions() {
+      const fs = document.getElementById('notes-font-select');
+      if (fs && !fs.options.length) {
+        fs.innerHTML = '<option value="">Font…</option>' + NOTE_FONTS.map(f => `<option value="${escapeHtml(f[0])}" style="font-family:'${escapeHtml(f[0])}'">${escapeHtml(f[1])}</option>`).join('');
+      }
+      const ss = document.getElementById('notes-size-select');
+      if (ss && !ss.options.length) {
+        ss.innerHTML = '<option value="">Size</option>' + NOTE_SIZES.map(n => `<option value="${n}">${n}</option>`).join('');
+      }
+    }
+
+    /* ---- notebook & page actions ---- */
+    function notesSelectNotebook(id) {
+      flushNoteSave();
+      state.activeNotebookId = id; saveState(); renderNotesView();
+    }
+    function notesSelectPage(id) {
+      flushNoteSave();
+      const nb = notesEnsure(); if (!nb) return;
+      nb.activePageId = id; saveState(); renderNotesView();
+    }
+    function notesNewNotebook() {
+      flushNoteSave();
+      const i = (state.notebooks || []).length;
+      const nb = {
+        id: noteId('nb_'), emoji: NOTE_EMOJIS[i % NOTE_EMOJIS.length], title: 'Untitled notebook',
+        color: NOTE_COLORS[i % NOTE_COLORS.length], paper: 'ruled', font: '', activePageId: '', pages: [newNotePage('Page 1')]
+      };
+      nb.activePageId = nb.pages[0].id;
+      if (!Array.isArray(state.notebooks)) state.notebooks = [];
+      state.notebooks.push(nb);
+      state.activeNotebookId = nb.id;
+      saveState(); renderNotesView();
+      const t = document.getElementById('notes-nb-title'); if (t) { t.focus(); t.select(); }
+    }
+    function notesSetNbField(field, value) {
+      const nb = notesEnsure(); if (!nb) return;
+      nb[field] = value;
+      if (field === 'paper' || field === 'font') {
+        const ed = document.getElementById('notes-editor');
+        ed.className = 'note-editor note-paper-' + (nb.paper || 'ruled') + ' mx-4 my-3 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)]';
+        ed.style.fontFamily = nb.font ? `'${nb.font}', 'Sarabun', sans-serif` : '';
+        saveState();
+      } else { notesStateSoon(); }
+      renderNotebookList();
+      if (field === 'color') { renderNotebookHeader(nb); renderNotePagesBar(nb); }
+    }
+    function notesDeleteNotebook() {
+      const nb = notesEnsure(); if (!nb) return;
+      flushNoteSave();
+      moveToTrash('Notebook', `${nb.emoji || '📓'} ${nb.title || 'Untitled notebook'}`, nb);
+      state.notebooks = state.notebooks.filter(n => n.id !== nb.id);
+      state.activeNotebookId = state.notebooks[0] ? state.notebooks[0].id : '';
+      saveState(); renderNotesView(); showToast('Notebook moved to Trash');
+    }
+    function notesNewPage() {
+      flushNoteSave();
+      const nb = notesEnsure(); if (!nb) return;
+      const pg = newNotePage('Page ' + (nb.pages.length + 1));
+      nb.pages.push(pg); nb.activePageId = pg.id;
+      saveState(); renderNotesView();
+      const t = document.getElementById('notes-page-title'); if (t) { t.focus(); t.select(); }
+    }
+    function notesSetPageTitle(value) {
+      const nb = notesEnsure(); const pg = notesActivePage(nb); if (!pg) return;
+      pg.title = value; pg.updatedAt = Date.now();
+      const tab = document.querySelector(`[data-page-tab="${pg.id}"]`);
+      if (tab) tab.textContent = value || 'Untitled';
+      notesStateSoon();
+    }
+    function notesDeletePage(id) {
+      const nb = notesEnsure(); if (!nb || nb.pages.length < 2) return;
+      flushNoteSave();
+      const pg = nb.pages.find(p => p.id === id); if (!pg) return;
+      moveToTrash('Note Page', pg.title || 'Untitled page', pg, { notebookId: nb.id });
+      nb.pages = nb.pages.filter(p => p.id !== id);
+      if (nb.activePageId === id) nb.activePageId = nb.pages[0].id;
+      saveState(); renderNotesView(); showToast('Page moved to Trash');
+    }
+
+    /* ---- editor commands ---- */
+    document.addEventListener('selectionchange', () => {
+      const ed = document.getElementById('notes-editor'); const sel = window.getSelection();
+      if (ed && sel && sel.rangeCount && ed.contains(sel.anchorNode)) notesSavedRange = sel.getRangeAt(0).cloneRange();
+    });
+    function restoreNoteSel() {
+      const ed = document.getElementById('notes-editor');
+      ed.focus();
+      if (notesSavedRange) { const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(notesSavedRange); }
+    }
+    function noteCmd(cmd, val) {
+      restoreNoteSel();
+      try { document.execCommand('styleWithCSS', false, true); } catch (e) {}
+      document.execCommand(cmd, false, val === undefined ? null : val);
+      notesMarkDirty();
+    }
+    function noteBlock(tag) { noteCmd('formatBlock', '<' + tag + '>'); }
+    function noteSetFont(name) {
+      if (!name) return;
+      noteCmd('fontName', name);
+      document.getElementById('notes-font-select').value = '';
+    }
+    function noteSetSize(px) {
+      if (!px) return;
+      restoreNoteSel();
+      try { document.execCommand('styleWithCSS', false, true); } catch (e) {}
+      document.execCommand('fontSize', false, '7');
+      document.getElementById('notes-editor').querySelectorAll('font[size="7"], [style*="xxx-large"]').forEach(el => {
+        if (el.tagName === 'FONT') el.removeAttribute('size');
+        el.style.fontSize = px + 'px';
+      });
+      document.getElementById('notes-size-select').value = '';
+      notesMarkDirty();
+    }
+    function noteColor(kind, value) {
+      restoreNoteSel();
+      try { document.execCommand('styleWithCSS', false, true); } catch (e) {}
+      if (kind === 'hiliteColor' && !document.execCommand('hiliteColor', false, value)) document.execCommand('backColor', false, value);
+      else if (kind === 'foreColor') document.execCommand('foreColor', false, value);
+      notesMarkDirty();
+    }
+    function noteInsertCheck() {
+      restoreNoteSel();
+      document.execCommand('insertHTML', false, '<div class="note-check"><input type="checkbox">&nbsp;</div>');
+      notesMarkDirty();
+    }
+
+    /* ---- pictures ---- */
+    function noteCompressImage(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = reject;
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = reject;
+          img.onload = () => {
+            const maxDim = 1280;
+            let w = img.naturalWidth, h = img.naturalHeight;
+            if (w > maxDim || h > maxDim) { if (w >= h) { h = Math.round(h * maxDim / w); w = maxDim; } else { w = Math.round(w * maxDim / h); h = maxDim; } }
+            const c = document.createElement('canvas'); c.width = w; c.height = h;
+            const ctx = c.getContext('2d');
+            if (file.type === 'image/png' || file.type === 'image/webp') {
+              ctx.drawImage(img, 0, 0, w, h);
+              const png = c.toDataURL('image/png');
+              if (png.length < 700000) { resolve(png); return; }
+            }
+            ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h); ctx.drawImage(img, 0, 0, w, h);
+            resolve(c.toDataURL('image/jpeg', 0.8));
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+    async function notesInsertImages(fileList) {
+      const files = Array.from(fileList || []).filter(f => f.type && f.type.startsWith('image/'));
+      if (!files.length) return;
+      for (const f of files) {
+        try {
+          const url = await noteCompressImage(f);
+          restoreNoteSel();
+          document.execCommand('insertHTML', false, `<img src="${url}" style="width:50%;">`);
+        } catch (e) { showToast('Could not read that image'); }
+      }
+      notesMarkDirty();
+    }
+    function notesSelectImage(img) {
+      notesDeselectImage();
+      notesSelImg = img; img.classList.add('note-img-selected');
+      const bar = document.getElementById('notes-img-bar');
+      bar.classList.remove('hidden'); bar.classList.add('flex');
+      const pct = parseInt(img.style.width, 10) || 50;
+      document.getElementById('notes-img-size').value = pct;
+      document.getElementById('notes-img-size-label').textContent = pct + '%';
+    }
+    function notesDeselectImage() {
+      if (notesSelImg) { notesSelImg.classList.remove('note-img-selected'); if (!notesSelImg.getAttribute('class')) notesSelImg.removeAttribute('class'); }
+      notesSelImg = null;
+      const bar = document.getElementById('notes-img-bar');
+      if (bar) { bar.classList.add('hidden'); bar.classList.remove('flex'); }
+    }
+    function notesImgSize(v) {
+      if (!notesSelImg) return;
+      notesSelImg.style.width = v + '%';
+      document.getElementById('notes-img-size-label').textContent = v + '%';
+      notesMarkDirty();
+    }
+    function notesImgAlign(mode) {
+      const img = notesSelImg; if (!img) return;
+      img.style.float = 'none'; img.style.display = 'inline-block'; img.style.margin = '4px';
+      if (mode === 'left') { img.style.float = 'left'; img.style.margin = '4px 14px 8px 0'; }
+      else if (mode === 'right') { img.style.float = 'right'; img.style.margin = '4px 0 8px 14px'; }
+      else if (mode === 'center') { img.style.display = 'block'; img.style.margin = '10px auto'; }
+      notesMarkDirty();
+    }
+    function notesImgDelete() {
+      if (!notesSelImg) return;
+      notesSelImg.remove(); notesSelImg = null; notesDeselectImage(); notesMarkDirty();
+    }
+
+    /* ---- editor events ---- */
+    (function initNotesEditor() {
+      const ed = document.getElementById('notes-editor');
+      const toolbar = document.getElementById('notes-toolbar');
+      if (!ed) return;
+      // keep the text selection while using toolbar buttons
+      ['notes-toolbar', 'notes-img-bar'].forEach(id => {
+        const el = document.getElementById(id);
+        el.addEventListener('mousedown', (e) => { if (e.target.closest('button')) e.preventDefault(); });
+      });
+      ed.addEventListener('input', notesMarkDirty);
+      ed.addEventListener('blur', () => flushNoteSave());
+      ed.addEventListener('click', (e) => {
+        const t = e.target;
+        if (t.tagName === 'IMG') { notesSelectImage(t); return; }
+        notesDeselectImage();
+        if (t.tagName === 'INPUT' && t.type === 'checkbox') {
+          if (t.checked) t.setAttribute('checked', ''); else t.removeAttribute('checked');
+          notesMarkDirty();
+        }
+      });
+      ed.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          const sel = window.getSelection();
+          const node = sel && sel.anchorNode ? (sel.anchorNode.nodeType === 1 ? sel.anchorNode : sel.anchorNode.parentElement) : null;
+          const line = node && node.closest ? node.closest('.note-check') : null;
+          if (line && ed.contains(line)) {
+            e.preventDefault();
+            const text = line.textContent.replace(/\u00a0/g, ' ').trim();
+            if (!text) {
+              line.classList.remove('note-check'); line.innerHTML = '<br>';
+              if (!line.getAttribute('class')) line.removeAttribute('class');
+            } else {
+              const nl = document.createElement('div'); nl.className = 'note-check';
+              nl.innerHTML = '<input type="checkbox">&nbsp;';
+              line.after(nl);
+              const r = document.createRange(); r.selectNodeContents(nl); r.collapse(false);
+              sel.removeAllRanges(); sel.addRange(r);
+            }
+            notesMarkDirty();
+          }
+        }
+        if ((e.key === 'Delete' || e.key === 'Backspace') && notesSelImg) { e.preventDefault(); notesImgDelete(); }
+      });
+      ed.addEventListener('paste', (e) => {
+        const cd = e.clipboardData; if (!cd) return;
+        const imgs = Array.from(cd.files || []).filter(f => f.type.startsWith('image/'));
+        if (imgs.length) { e.preventDefault(); notesInsertImages(imgs); return; }
+        const html = cd.getData('text/html');
+        if (html) { e.preventDefault(); document.execCommand('insertHTML', false, sanitizeNoteHtml(html)); notesMarkDirty(); }
+      });
+      ed.addEventListener('dragover', (e) => { if (e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files')) e.preventDefault(); });
+      ed.addEventListener('drop', (e) => {
+        const files = Array.from((e.dataTransfer && e.dataTransfer.files) || []).filter(f => f.type.startsWith('image/'));
+        if (!files.length) return;
+        e.preventDefault();
+        if (document.caretRangeFromPoint) { const r = document.caretRangeFromPoint(e.clientX, e.clientY); if (r) notesSavedRange = r; }
+        notesInsertImages(files);
+      });
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushNoteSave(); });
+      window.addEventListener('pagehide', flushNoteSave);
+    })();
+
     /* ==========================================================================
        ARCHIVE TAB
        ========================================================================== */
@@ -6380,23 +6850,30 @@ service cloud.firestore {
       let replyText = '';
       currentAiSuggestions = [];
 
-      if (lower.includes('tiktok') || lower.includes('hook') || lower.includes('vlog')) {
-        replyText = `Here are 3 tailored TikTok / Reels concepts for @ninethita:\n\n1. "POV: 5:30 AM Clinical Rotation Morning Reset" (fast 1.2s clips + iced coffee pour).\n2. "How I split my THB budget across 10 accounts so I never touch savings."\n3. "What's inside my daily hospital tote bag (minimalist edition)."`;
+      if (lower.includes('tiktok') || lower.includes('hook') || lower.includes('vlog') || lower.includes('content')) {
+        replyText = `Here are 3 short-video concepts to try:\n\n1. "A day in my life" — fast 1.2s clips of your morning routine.\n2. "How I organize my week / budget" — screen-record this folio.\n3. "What's in my bag" — flatlay with a quick voice-over.`;
         currentAiSuggestions = [
-          { text: 'Film 5:30 AM Clinical Rotation Morning B-roll', tag: 'TIKTOK' },
-          { text: 'Record THB 10-Account Finance Tracker walkthrough', tag: 'TIKTOK' }
+          { text: 'Film morning-routine B-roll', tag: 'CONTENT' },
+          { text: 'Record a planner walkthrough video', tag: 'CONTENT' }
         ];
       } else if (lower.includes('budget') || lower.includes('money') || lower.includes('finance')) {
-        const net = state.finance.accounts.reduce((s, a) => s + Number(a.balance), 0);
-        replyText = `Your current net balance is THB ${formatMoney(net)}.\n\n• You already transferred THB 700 to เงินเก็บ (ห้ามใช้) and paid THB 1,500 toward คืนน้าเหมี่ยว & คืนแม่.\n• Tip: Keep daily life spending under THB 125/day for the rest of December to preserve your THB 3,093.00 buffer.`;
+        const accts = (state.finance && state.finance.accounts) || [];
+        const net = accts.reduce((sum, a) => sum + Number(a.balance || 0), 0);
+        const buds = (state.finance && state.finance.budgets) || [];
+        const totalBudget = buds.reduce((sum, b) => sum + Number(b.amount || 0), 0);
+        replyText = net || totalBudget
+          ? `Your current net balance is THB ${formatMoney(net)} and your monthly budgets add up to THB ${formatMoney(totalBudget)}.\n\n• Tip: divide what's left of each budget by the days remaining this month to get a daily spending limit.\n• Move any leftover into your savings account on payday.`
+          : `You haven't added balances or budgets yet.\n\n• Open the FINANCE tab and set each account's current balance.\n• Then give each budget category a monthly limit — I can help you review it once they're filled in.`;
         currentAiSuggestions = [
-          { text: 'Review groceries budget remaining (THB 321.67 left)', tag: 'PERSONAL' }
+          { text: 'Review this month\'s budget categories', tag: 'PERSONAL' }
         ];
       } else {
         const openTasks = state.tasks.filter(t => !t.done);
-        replyText = `You have ${openTasks.length} open tasks today.\n\n1. Start with your top priority: "${openTasks[0]?.text || 'Review weekly schedule'}".\n2. Batch-film your short clips during bright afternoon daylight.\n3. Wrap up with a 5-minute finance & food log check-in.`;
+        replyText = openTasks.length
+          ? `You have ${openTasks.length} open task${openTasks.length > 1 ? 's' : ''} today.\n\n1. Start with your top priority: "${openTasks[0].text}".\n2. Batch similar tasks together.\n3. Finish with a 5-minute check-in on your finances and notes.`
+          : `No open tasks yet — a clean slate!\n\n1. Write your top 3 priorities in the Today list.\n2. Block time for them in the weekly planner.\n3. End the day with a 5-minute review.`;
         currentAiSuggestions = [
-          { text: '15-min evening desk reset & tomorrow scrub prep', tag: 'PERSONAL' }
+          { text: '15-min evening desk reset & plan tomorrow', tag: 'PERSONAL' }
         ];
       }
 
@@ -6444,7 +6921,7 @@ service cloud.firestore {
       state = structuredClone(DEFAULT_STATE);
       saveState();
       intentionInput.value = state.intention; stickyArea.value = state.stickyNote;
-      applyTheme(state.theme); applyDeskBackdrop(); updateSfxButtonUI(); closeResetModal(); switchMainTab('TODAY'); showToast("Restored Ninethita's Folio");
+      applyTheme(state.theme); applyDeskBackdrop(); updateSfxButtonUI(); closeResetModal(); switchMainTab('TODAY'); showToast('Folio reset to blank template');
     }
 
     let toastTimeout = null;
