@@ -3061,11 +3061,11 @@ service cloud.firestore {
     ];
 
     const DEFAULT_DECORATIONS = {
-      paperPattern: 'ruled',
-      clipStyle: 'binder',
-      washiPattern: 'solid',
+      paperPattern: 'plain',
+      clipStyle: 'none',
+      washiPattern: 'none',
       washiColor: '#A1A1AA',
-      cornerSticker: '🦋',
+      cornerSticker: '',
       sheetRadius: '14px'
     };
 
@@ -3079,14 +3079,14 @@ service cloud.firestore {
 
     const DEFAULT_STATE = {
       theme: 'light',
-      sfxEnabled: true,
-      brandTitle: "My Folio",
-      brandEmoji: '🦋',
-      brandSubtitle: '~ personal desk & ring binder planner ~',
+      sfxEnabled: false,
+      brandTitle: 'My Folio',
+      brandEmoji: '📄',
+      brandSubtitle: '',
       fontBody: "'TH Sarabun PSK', 'TH Sarabun New', 'Sarabun', sans-serif",
       fontScript: "'Reenie Beanie', 'Caveat', cursive",
       deskBackdrop: {
-        preset: 'cowhide',
+        preset: 'linen',
         customImage: ''
       },
       decorations: structuredClone(DEFAULT_DECORATIONS),
@@ -3099,93 +3099,32 @@ service cloud.firestore {
       tiktokFilter: 'ALL',
       intention: '',
       stickyNote: '',
-
-      customTags: [
-        { id: 'tag_work', name: 'WORK', color: '#374151' },
-        { id: 'tag_personal', name: 'PERSONAL', color: '#71717A' },
-        { id: 'tag_content', name: 'CONTENT', color: '#52525B' },
-        { id: 'tag_urgent', name: 'URGENT', color: '#27272A' }
-      ],
-
-      habits: [
-        { id: 'h1', icon: '💧', label: 'Drink water', color: '#71717A', done: false },
-        { id: 'h2', icon: '🧴', label: 'Skincare', color: '#71717A', done: false },
-        { id: 'h3', icon: '📖', label: 'Study / Read', color: '#3F3F46', done: false },
-        { id: 'h4', icon: '🚶', label: 'Move your body', color: '#52525B', done: false }
-      ],
-
+      customTags: [],
+      habits: [],
       scheduleByDay: { MON: [], TUE: [], WED: [], THU: [], FRI: [], SAT: [], SUN: [] },
-
       tasks: [],
       archive: [],
       calendarEvents: [],
-
       finance: {
-        accounts: [
-          { id: 'acc1', name: 'main account', balance: 0, icon: '🏛' },
-          { id: 'acc2', name: 'cash wallet', balance: 0, icon: '🏛' },
-          { id: 'acc3', name: 'savings', balance: 0, icon: '🏛' }
-        ],
-        budgets: [
-          { id: 'b1', name: 'food', amount: 0, spent: 0, icon: '🍜' },
-          { id: 'b2', name: 'daily life', amount: 0, spent: 0, icon: '🧋' },
-          { id: 'b3', name: 'transportation', amount: 0, spent: 0, icon: '🚌' },
-          { id: 'b4', name: 'personal', amount: 0, spent: 0, icon: '🧍' }
-        ],
+        accounts: [],
+        budgets: [],
         expenses: [],
         incomes: [],
         transfers: []
       },
-
-      /* 12-WEEK GOAL PLANNER: Uses calendar dates (startDate & expectedEndDate) */
       twelveWeekPlanner: { goals: [] },
-
       trashBin: [],
-
       tiktokCards: [],
-
-      canvasItems: [
-        {
-          id: 'cv1',
-          type: 'text',
-          x: 28,
-          y: 24,
-          w: 300,
-          h: 130,
-          text: '🖼 MOODBOARD & SKETCH ZONE\nDrag / resize notes and images freely, or toggle Draw: ON to sketch!'
-        }
-      ],
-
+      canvasItems: [],
       canvasStrokes: [],
-
       foodLog: {
-        targets: { kcal: 1450, proteinPct: 30, carbsPct: 40, fatsPct: 30 },
+        targets: { kcal: 0, proteinPct: 0, carbsPct: 0, fatsPct: 0 },
         ingredients: [],
         meals: [],
         mealPlanByDate: {}
       },
-
-      /* FREE NOTES */
-      activeNotebookId: 'nb_welcome',
-      notebooks: [
-        {
-          id: 'nb_welcome',
-          emoji: '📓',
-          title: 'My First Notebook',
-          color: '#52525B',
-          paper: 'ruled',
-          font: '',
-          activePageId: 'np_welcome',
-          pages: [
-            {
-              id: 'np_welcome',
-              title: 'Welcome ✨',
-              updatedAt: 0,
-              html: '<h1>Welcome to Free Notes ✨</h1><div>Write anything here — พิมพ์อะไรก็ได้ เปลี่ยนฟอนต์ ใส่รูป ทำเช็กลิสต์ได้เลย</div><div><br></div><div class="note-check"><input type="checkbox"> Try a different font from the toolbar</div><div class="note-check"><input type="checkbox"> Add a picture with the 🖼 button (you can also paste or drag one in)</div><div class="note-check"><input type="checkbox"> Create your own notebook with “+ New”</div>'
-            }
-          ]
-        }
-      ]
+      activeNotebookId: '',
+      notebooks: []
     };
 
     let state = normalizeState(loadRawLocalState());
