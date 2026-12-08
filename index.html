@@ -2475,7 +2475,7 @@ service cloud.firestore {
       pages: structuredClone(DEFAULT_PAGES),
       customPagesData: {},
       activeMainTab: 'TODAY',
-      selectedDay: 'MON',
+      selectedDay: ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'][new Date().getDay()],
       taskFilter: 'ALL',
       tiktokFilter: 'ALL',
       intention: '',
@@ -2558,11 +2558,17 @@ service cloud.firestore {
       catch (e) { return null; }
     }
 
+    /* ---- today helpers: always based on the device's local clock ---- */
+    function todayIso(d) {
+      d = d || new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+    function todayLongStr() { return new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }); }
     function addDaysToIsoDate(isoStr, daysToAdd) {
-      const base = new Date((isoStr || '2026-12-07') + 'T00:00:00');
-      if (isNaN(base.getTime())) return '2027-03-01';
+      const base = new Date((isoStr || todayIso()) + 'T00:00:00');
+      if (isNaN(base.getTime())) return todayIso(new Date(Date.now() + daysToAdd * 864e5));
       base.setDate(base.getDate() + daysToAdd);
-      return base.toISOString().slice(0, 10);
+      return todayIso(base);
     }
 
     function normalizeState(parsed) {
@@ -2593,7 +2599,7 @@ service cloud.firestore {
       }
 
       (merged.twelveWeekPlanner.goals || []).forEach(g => {
-        if (!g.startDate) g.startDate = '2026-12-07';
+        if (!g.startDate) g.startDate = todayIso();
         if (!g.expectedEndDate) g.expectedEndDate = addDaysToIsoDate(g.startDate, 84);
         if (!g.activeWeek || g.activeWeek < 1 || g.activeWeek > 12) g.activeWeek = 1;
         if (!g.weeklyTodos) g.weeklyTodos = {};
@@ -2718,7 +2724,7 @@ service cloud.firestore {
       const accSubEl = document.getElementById('sum-card-accounts-sub');
       if (accSubEl) accSubEl.textContent = `Across ${accounts.length} active accounts`;
 
-      const planDate = (document.getElementById('food-plan-date')?.value) || '2026-12-07';
+      const planDate = (document.getElementById('food-plan-date')?.value) || todayIso();
       const dayPlan = state.foodLog.mealPlanByDate?.[planDate] || { Breakfast: [], Lunch: [], Dinner: [], Snack: [] };
       let todayKcal = 0;
       ['Breakfast', 'Lunch', 'Dinner', 'Snack'].forEach(slot => {
@@ -3221,6 +3227,8 @@ service cloud.firestore {
     function updateCustomPageNotes(pageId, val) { if (state.customPagesData[pageId]) { state.customPagesData[pageId].notes = val; saveState(); } }
 
     /* CLOCK & 2026 MATRIX */
+    function folioDayOfYear(d) { return Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(d.getFullYear(), 0, 0)) / 864e5); }
+    function folioDaysInYear(d) { const y = d.getFullYear(); return ((y % 4 === 0 && y % 100 !== 0) || y % 400 === 0) ? 366 : 365; }
     function updateClockAndYearProgress() {
       const now = new Date();
       const dateStr = now.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
@@ -3231,10 +3239,9 @@ service cloud.firestore {
       const nbDate = document.getElementById('notebook-full-date');
       if (nbDate) nbDate.textContent = fullDateStr;
 
-      const startOfYear = new Date(now.getFullYear(), 0, 0);
-      const dayOfYear = Math.floor((now - startOfYear) / (1000 * 60 * 60 * 24));
-      const daysLeft = Math.max(0, 365 - dayOfYear);
-      const pct = ((dayOfYear / 365) * 100).toFixed(1);
+      const dayOfYear = folioDayOfYear(now), totalDaysInYear = folioDaysInYear(now);
+      const daysLeft = Math.max(0, totalDaysInYear - dayOfYear);
+      const pct = ((dayOfYear / totalDaysInYear) * 100).toFixed(1);
 
       const doyEl = document.getElementById('day-of-year-text');
       if (doyEl) doyEl.textContent = `Day ${dayOfYear}`;
@@ -3243,7 +3250,7 @@ service cloud.firestore {
       const ypEl = document.getElementById('year-percent-label');
       if (ypEl) ypEl.textContent = `${pct}%`;
       const nbPageEl = document.getElementById('notebook-page-num');
-      if (nbPageEl) nbPageEl.textContent = `PAGE ${dayOfYear} / 365`;
+      if (nbPageEl) nbPageEl.textContent = `PAGE ${dayOfYear} / ${totalDaysInYear}`;
       updateTodaySummaryCards();
     }
 
@@ -3251,10 +3258,10 @@ service cloud.firestore {
       const container = document.getElementById('year-dot-matrix');
       if (!container) return;
       const now = new Date();
-      const dayOfYear = Math.floor((now - new Date(now.getFullYear(), 0, 0)) / (1000 * 60 * 60 * 24));
+      const dayOfYear = folioDayOfYear(now), totalDaysInYear = folioDaysInYear(now);
       let html = '';
       for (let i = 1; i <= 104; i++) {
-        const threshold = Math.round((i / 104) * 365);
+        const threshold = Math.round((i / 104) * totalDaysInYear);
         const isPassed = threshold <= dayOfYear;
         const isCurrent = Math.abs(threshold - dayOfYear) <= 2;
         if (isCurrent) html += `<span class="w-1.5 h-1.5 rounded-full ring-2 ring-gray-400/50" style="background-color: var(--accent-color);"></span>`;
@@ -3275,7 +3282,7 @@ service cloud.firestore {
         const count = (state.scheduleByDay[day] || []).length;
         return `
           <button type="button" onclick="selectPlannerDay('${day}')"
-            class="py-1.5 rounded-lg border transition flex flex-col items-center ${
+            class="py-1.5 rounded-lg border transition flex flex-col items-center ${day === DAY_KEYS[new Date().getDay()] && !active ? 'ring-1 ring-gray-500/60' : ''} ${
               active ? 'bg-gray-900 dark:bg-white text-white dark:text-gray-900 border-gray-900 dark:border-white font-bold shadow-2xs' : 'bg-[var(--bg-subtle)] text-gray-600 dark:text-gray-400 border-[var(--border-hairline)] hover:border-gray-400'
             }">
             <span>${day}</span>
@@ -3487,7 +3494,7 @@ service cloud.firestore {
     });
 
     /* MONTHLY CALENDAR */
-    let calYear = 2026, calMonth = 11, selectedCalDate = '2026-12-07';
+    let calYear = new Date().getFullYear(), calMonth = new Date().getMonth(), selectedCalDate = todayIso();
 
     function renderCalendarView() {
       const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -3502,7 +3509,7 @@ service cloud.firestore {
         const iso = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
         const dayEvents = state.calendarEvents.filter(ev => ev.date === iso);
         const isSelected = iso === selectedCalDate;
-        const isToday = iso === '2026-12-07';
+        const isToday = iso === todayIso();
         html += `
           <button type="button" onclick="selectCalendarDate('${iso}')"
             class="h-24 p-2 rounded-xl border text-left flex flex-col justify-between transition ${
@@ -3522,7 +3529,7 @@ service cloud.firestore {
     }
     function selectCalendarDate(iso) { selectedCalDate = iso; renderCalendarView(); }
     function changeCalendarMonth(delta) { calMonth += delta; if (calMonth > 11) { calMonth = 0; calYear++; } if (calMonth < 0) { calMonth = 11; calYear--; } renderCalendarView(); }
-    function resetCalendarToToday() { calYear = 2026; calMonth = 11; selectedCalDate = '2026-12-07'; renderCalendarView(); }
+    function resetCalendarToToday() { const n = new Date(); calYear = n.getFullYear(); calMonth = n.getMonth(); selectedCalDate = todayIso(); renderCalendarView(); }
     function renderSelectedDateAgenda() {
       const dateObj = new Date(selectedCalDate + 'T00:00:00');
       document.getElementById('selected-cal-date-heading').textContent = dateObj.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
@@ -3887,7 +3894,7 @@ service cloud.firestore {
       toAccSelect.innerHTML = accOptionsHtml;
       if (state.finance.accounts.length > 1) toAccSelect.selectedIndex = 1;
       budSelect.innerHTML = state.finance.budgets.map(b => `<option value="${escapeHtml(b.name)}">${escapeHtml(b.name)}</option>`).join('');
-      document.getElementById('fin-input-date').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('fin-input-date').value = todayIso();
 
       document.getElementById('fin-field-to-account-wrap').classList.toggle('hidden', type !== 'TRANSFER');
       document.getElementById('fin-field-budget-wrap').classList.toggle('hidden', type !== 'EXPENSE');
@@ -3908,7 +3915,7 @@ service cloud.firestore {
       const toAccountName = document.getElementById('fin-input-to-account').value;
       const budgetName = document.getElementById('fin-input-budget').value;
       const rawDate = document.getElementById('fin-input-date').value;
-      const dateStr = rawDate ? new Date(rawDate + 'T00:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : 'December 7, 2026';
+      const dateStr = rawDate ? new Date(rawDate + 'T00:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : todayLongStr();
 
       if (type === 'EXPENSE') {
         state.finance.expenses.unshift({ id: 'ex_' + Date.now(), title, amount, account: accountName, budget: budgetName, date: dateStr });
@@ -3967,7 +3974,7 @@ service cloud.firestore {
       document.getElementById('target-carb-input').value = t.carbsPct;
       document.getElementById('target-fat-input').value = t.fatsPct;
 
-      const planDate = document.getElementById('food-plan-date').value || '2026-12-07';
+      const planDate = document.getElementById('food-plan-date').value || todayIso();
       if (!state.foodLog.mealPlanByDate[planDate]) state.foodLog.mealPlanByDate[planDate] = { Breakfast: [], Lunch: [], Dinner: [], Snack: [] };
       const dayPlan = state.foodLog.mealPlanByDate[planDate];
       const mealOptions = state.foodLog.meals.map(m => `<option value="${m.id}">${escapeHtml(m.emoji)} ${escapeHtml(m.name)} (${Math.round(computeMealStats(m).kcal)} kcal)</option>`).join('');
@@ -4050,14 +4057,14 @@ service cloud.firestore {
       saveState(); renderFoodLogView();
     }
     function assignMealToSlot(slot) {
-      const planDate = document.getElementById('food-plan-date').value || '2026-12-07';
+      const planDate = document.getElementById('food-plan-date').value || todayIso();
       const mealId = document.getElementById(`slot-select-${slot}`).value;
       if (!mealId) return;
       state.foodLog.mealPlanByDate[planDate][slot].push(mealId);
       saveState(); renderFoodLogView();
     }
     function removeMealFromSlot(slot, idx) {
-      const planDate = document.getElementById('food-plan-date').value || '2026-12-07';
+      const planDate = document.getElementById('food-plan-date').value || todayIso();
       state.foodLog.mealPlanByDate[planDate][slot].splice(idx, 1);
       saveState(); renderFoodLogView();
     }
@@ -4076,7 +4083,7 @@ service cloud.firestore {
       const meal = state.foodLog.meals.find(m => m.id === mealId);
       if (!meal) return;
       const cost = Number(computeMealStats(meal).cost.toFixed(2));
-      state.finance.expenses.unshift({ id: 'ex_' + Date.now(), title: `Meal: ${meal.name}`, amount: cost, account: 'daily', budget: 'groceries', date: 'December 7, 2026' });
+      state.finance.expenses.unshift({ id: 'ex_' + Date.now(), title: `Meal: ${meal.name}`, amount: cost, account: 'daily', budget: 'groceries', date: todayLongStr() });
       const dailyAcc = state.finance.accounts.find(a => a.name === 'daily'); if (dailyAcc) dailyAcc.balance = Math.max(0, Number(dailyAcc.balance) - cost);
       saveState(); updateTodaySummaryCards(); showToast(`Logged THB ${formatMoney(cost)} to Finance`);
     }
@@ -4084,7 +4091,7 @@ service cloud.firestore {
       const toBuy = state.foodLog.ingredients.filter(i => i.toBuy);
       if (!toBuy.length) { showToast('No items checked in Buy?'); return; }
       const total = toBuy.reduce((s, i) => s + Number(i.boughtPrice || 0), 0);
-      state.finance.expenses.unshift({ id: 'ex_' + Date.now(), title: `Grocery Restock (${toBuy.length} items)`, amount: total, account: 'daily', budget: 'groceries', date: 'December 7, 2026' });
+      state.finance.expenses.unshift({ id: 'ex_' + Date.now(), title: `Grocery Restock (${toBuy.length} items)`, amount: total, account: 'daily', budget: 'groceries', date: todayLongStr() });
       const dailyAcc = state.finance.accounts.find(a => a.name === 'daily'); if (dailyAcc) dailyAcc.balance = Math.max(0, Number(dailyAcc.balance) - total);
       toBuy.forEach(i => i.toBuy = false);
       saveState(); renderFoodLogView(); showToast(`Logged THB ${formatMoney(total)} grocery trip`);
@@ -4151,7 +4158,7 @@ service cloud.firestore {
     }
 
     function getGoalWeekDateRange(goal, weekNum) {
-      const startIso = goal.startDate || '2026-12-07';
+      const startIso = goal.startDate || todayIso();
       const endIso = goal.expectedEndDate || addDaysToIsoDate(startIso, 84);
       const wStartIso = addDaysToIsoDate(startIso, (weekNum - 1) * 7);
       let wEndIso = addDaysToIsoDate(wStartIso, 6);
@@ -4163,7 +4170,7 @@ service cloud.firestore {
     }
 
     function computeGoalTimelineStats(goal) {
-      const startIso = goal.startDate || '2026-12-07';
+      const startIso = goal.startDate || todayIso();
       const endIso = goal.expectedEndDate || addDaysToIsoDate(startIso, 84);
       const startMs = new Date(startIso + 'T00:00:00').getTime();
       const endMs = new Date(endIso + 'T00:00:00').getTime();
@@ -4333,14 +4340,14 @@ service cloud.firestore {
       if (startVal) document.getElementById('twg-end-date').value = addDaysToIsoDate(startVal, 84);
     }
     function openNewTwelveWeekGoalModal() {
-      document.getElementById('twg-start-date').value = '2026-12-07';
-      document.getElementById('twg-end-date').value = addDaysToIsoDate('2026-12-07', 84);
+      document.getElementById('twg-start-date').value = todayIso();
+      document.getElementById('twg-end-date').value = addDaysToIsoDate(todayIso(), 84);
       const m = document.getElementById('twelve-week-goal-modal'); m.classList.remove('hidden'); m.classList.add('flex');
     }
     function closeNewTwelveWeekGoalModal() { const m = document.getElementById('twelve-week-goal-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
     document.getElementById('twelve-week-goal-form').addEventListener('submit', (e) => {
       e.preventDefault();
-      const startIso = document.getElementById('twg-start-date').value || '2026-12-07';
+      const startIso = document.getElementById('twg-start-date').value || todayIso();
       const endIso = document.getElementById('twg-end-date').value || addDaysToIsoDate(startIso, 84);
       state.twelveWeekPlanner.goals.unshift({
         id: 'tw_' + Date.now(), emoji: document.getElementById('twg-emoji').value.trim() || '🎯', title: document.getElementById('twg-title').value.trim(),
@@ -4956,7 +4963,7 @@ service cloud.firestore {
         onDelete: () => { deleteCalendarEvent(id); showToast('Moved event to Trash'); }
       });
     }
-    function toIsoInputDate(raw) { return normalizeFinDate(raw) || new Date().toISOString().slice(0, 10); }
+    function toIsoInputDate(raw) { return normalizeFinDate(raw) || todayIso(); }
     function formatFinLongDate(iso) { return new Date(iso + 'T00:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }); }
     function openEditExpense(id) {
       const ex = state.finance.expenses.find(x => x.id === id); if (!ex) return;
@@ -5227,14 +5234,37 @@ service cloud.firestore {
     }
     window.showToast = showToast;
 
+    /* ---- auto-update when the date changes (midnight, or waking from sleep) ---- */
+    let lastKnownDayIso = todayIso();
+    function checkDayRollover() {
+      const t = todayIso();
+      if (t === lastKnownDayIso) return;
+      const prev = lastKnownDayIso; lastKnownDayIso = t;
+      const now = new Date();
+      state.selectedDay = DAY_KEYS[now.getDay()];
+      if (selectedCalDate === prev) { calYear = now.getFullYear(); calMonth = now.getMonth(); selectedCalDate = t; }
+      const fp = document.getElementById('food-plan-date');
+      if (fp && (!fp.value || fp.value === prev)) fp.value = t;
+      updateClockAndYearProgress(); renderYearDotMatrix();
+      saveState({ localOnly: true });
+      if (state.activeMainTab !== 'NOTES') switchMainTab(state.activeMainTab || 'TODAY', true);
+      showToast('New day — updated to ' + todayLongStr());
+    }
+
     (function init() {
+      state.selectedDay = DAY_KEYS[new Date().getDay()];
+      const _fp = document.getElementById('food-plan-date'); if (_fp) _fp.value = todayIso();
+      const _tw = document.getElementById('twg-start-date'); if (_tw) _tw.value = todayIso();
+      const _tt = document.getElementById('tt-input-date'); if (_tt) _tt.value = addDaysToIsoDate(todayIso(), 1);
       applyTheme(state.theme);
       applyDeskBackdrop();
       updateSfxButtonUI();
       updateHeaderTrashBadge();
       updateClockAndYearProgress();
       renderYearDotMatrix();
-      setInterval(updateClockAndYearProgress, 30000);
+      setInterval(() => { checkDayRollover(); updateClockAndYearProgress(); }, 15000);
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) { checkDayRollover(); updateClockAndYearProgress(); } });
+      window.addEventListener('focus', checkDayRollover);
 
       const intInput = document.getElementById('daily-intention-input');
       if (intInput) intInput.value = state.intention || '';
