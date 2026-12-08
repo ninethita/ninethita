@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&family=Caveat:wght@500;600;700&family=Imperial+Script&family=JetBrains+Mono:wght@400;500;600;700&family=Reenie+Beanie&family=Sarabun:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Special+Elite&display=swap" rel="stylesheet" />
 
-  <script>
+<script>
     const MONO = {50:'#fafafa',100:'#f4f4f5',200:'#e4e4e7',300:'#d4d4d8',400:'#a1a1aa',500:'#52525b',600:'#27272a',700:'#18181b',800:'#09090b',900:'#000000',950:'#000000'};
     tailwind.config = {
       darkMode: 'class',
@@ -22,13 +22,93 @@
             lime: MONO, fuchsia: MONO
           },
           fontFamily: {
-            sans: ['"TH Sarabun PSK"', '"TH Sarabun New"', 'Sarabun', 'Anuphan', 'sans-serif'],
-            display: ['"TH Sarabun PSK"', '"TH Sarabun New"', 'Sarabun', 'Anuphan', 'sans-serif'],
+            sans: ['"TH Sarabun PHK"', '"TH Sarabun PSK"', '"TH Sarabun New"', 'Sarabun', 'Anuphan', 'sans-serif'],
+            display: ['"TH Sarabun PHK"', '"TH Sarabun PSK"', '"TH Sarabun New"', 'Sarabun', 'Anuphan', 'sans-serif'],
             hand: ['"Reenie Beanie"', 'Caveat', 'cursive'],
             mono: ['"JetBrains Mono"', '"Special Elite"', 'monospace'],
           }
         }
       }
+    };
+
+    // คืนวันที่ปัจจุบันตามเวลาเครื่องในรูปแบบ YYYY-MM-DD (ไม่เพี้ยนตาม UTC)
+    function getLocalTodayStr(dateObj = new Date()) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    // คืนข้อความวันที่และเวลาแบบเรียลไทม์สำหรับแสดงบนหัวเว็บ
+    function formatRealtimeHeader(dateObj = new Date()) {
+      return dateObj.toLocaleString('en-US', {
+        weekday: 'short',
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit',
+        hour12: true
+      }).replace(',', ' •');
+    }
+
+    // อัปเดตองค์ประกอบที่มี data-live-date / data-live-clock หรือ id มาตรฐาน
+    function syncLiveDateAndClock() {
+      const now = new Date();
+      const todayStr = getLocalTodayStr(now);
+      const headerText = formatRealtimeHeader(now);
+
+      document.querySelectorAll('[data-live-today]').forEach(el => {
+        el.dataset.today = todayStr;
+        if (el.tagName === 'INPUT') el.value = todayStr;
+      });
+
+      document.querySelectorAll('[data-live-clock]').forEach(el => {
+        el.textContent = headerText;
+      });
+
+      if (typeof window.onFolioRealtimeTick === 'function') {
+        window.onFolioRealtimeTick({ now, todayStr, headerText });
+      }
+    }
+
+    // เริ่มจับเวลาจริงทุกวินาที และแจ้งเตือนทันทีเมื่อเปลี่ยนวัน (ข้ามเที่ยงคืน)
+    function startRealtimeClockAndDateSync() {
+      let lastDateStr = getLocalTodayStr();
+      syncLiveDateAndClock();
+
+      setInterval(() => {
+        const now = new Date();
+        const currentDateStr = getLocalTodayStr(now);
+        syncLiveDateAndClock();
+
+        if (currentDateStr !== lastDateStr) {
+          const prevDateStr = lastDateStr;
+          lastDateStr = currentDateStr;
+          window.dispatchEvent(new CustomEvent('folio:datechange', {
+            detail: { prevDateStr, currentDateStr, now }
+          }));
+          if (typeof window.onFolioDateChange === 'function') {
+            window.onFolioDateChange({ prevDateStr, currentDateStr, now });
+          }
+        }
+      }, 1000);
+
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) syncLiveDateAndClock();
+      });
+    }
+
+    window.FolioTime = {
+      getTodayStr: getLocalTodayStr,
+      formatHeader: formatRealtimeHeader,
+      syncNow: syncLiveDateAndClock
+    };
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', startRealtimeClockAndDateSync);
+    } else {
+      startRealtimeClockAndDateSync();
     }
   </script>
 
