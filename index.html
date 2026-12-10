@@ -527,7 +527,7 @@
                     <div class="flex items-baseline justify-between border-b border-[var(--border-hairline)] pb-3 mb-3">
                       <div>
                         <span class="font-mono text-[10px] tracking-[0.2em] uppercase text-gray-400 block">Weekly Sheet</span>
-                        <h2 class="font-mono text-base font-bold tracking-tight text-gray-900 dark:text-gray-100">THIS WEEK</h2>
+                        <h2 id="planner-week-title" class="font-mono text-base font-bold tracking-tight text-gray-900 dark:text-gray-100">THIS WEEK</h2>
                       </div>
                       <div class="text-right">
                         <span id="planner-date-badge" class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-[var(--bg-subtle)] text-gray-900 dark:text-gray-100">DEC 07</span>
@@ -3275,32 +3275,61 @@ service cloud.firestore {
     const DAY_KEYS = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
     const DAY_NAMES = { SUN: 'SUNDAY', MON: 'MONDAY', TUE: 'TUESDAY', WED: 'WEDNESDAY', THU: 'THURSDAY', FRI: 'FRIDAY', SAT: 'SATURDAY' };
 
+    function plannerWeekDates(iso) {
+      const d = new Date(iso + 'T00:00:00');
+      const start = addDaysToIsoDate(iso, -d.getDay());
+      return DAY_KEYS.map((k, i) => ({ key: k, iso: addDaysToIsoDate(start, i) }));
+    }
+    /* Single source of truth = selectedCalDate; weekday key is derived from it */
+    function syncSelectedDate(iso, opts) {
+      selectedCalDate = iso;
+      const d = new Date(iso + 'T00:00:00');
+      state.selectedDay = DAY_KEYS[d.getDay()];
+      if (!opts || !opts.keepMonth) { calYear = d.getFullYear(); calMonth = d.getMonth(); }
+      saveState({ localOnly: true });
+      renderCalendarView();   // also refreshes the weekly sheet
+    }
     function renderWeeklyPlanner() {
       const pills = document.getElementById('week-day-pills');
-      pills.innerHTML = DAY_KEYS.map(day => {
-        const active = day === state.selectedDay;
-        const count = (state.scheduleByDay[day] || []).length;
+      const week = plannerWeekDates(selectedCalDate);
+      const tIso = todayIso();
+      const monthShort = (iso) => new Date(iso + 'T00:00:00').toLocaleDateString('en-US', { month: 'short' }).toUpperCase();
+      pills.innerHTML = week.map(({ key: day, iso }) => {
+        const active = iso === selectedCalDate;
+        const count = (state.scheduleByDay[day] || []).length + state.calendarEvents.filter(ev => ev.date === iso).length;
+        const isTodayPill = iso === tIso;
         return `
-          <button type="button" onclick="selectPlannerDay('${day}')"
-            class="py-1.5 rounded-lg border transition flex flex-col items-center ${day === DAY_KEYS[new Date().getDay()] && !active ? 'ring-1 ring-gray-500/60' : ''} ${
+          <button type="button" onclick="selectPlannerDay('${day}')" title="${iso}"
+            class="py-1.5 rounded-lg border transition flex flex-col items-center ${isTodayPill && !active ? 'ring-1 ring-gray-500/60' : ''} ${
               active ? 'bg-gray-900 dark:bg-white text-white dark:text-gray-900 border-gray-900 dark:border-white font-bold shadow-2xs' : 'bg-[var(--bg-subtle)] text-gray-600 dark:text-gray-400 border-[var(--border-hairline)] hover:border-gray-400'
             }">
             <span>${day}</span>
+            <span class="font-mono text-[9px] leading-none mt-0.5 ${active ? 'opacity-70' : 'text-gray-400'}">${Number(iso.slice(8, 10))}</span>
             <span class="w-1 h-1 rounded-full mt-0.5 ${count > 0 ? (active ? 'bg-gray-400' : 'bg-gray-700') : 'bg-transparent'}"></span>
           </button>`;
       }).join('');
 
+      const selDate = new Date(selectedCalDate + 'T00:00:00');
+      const badge = document.getElementById('planner-date-badge');
+      if (badge) badge.textContent = `${monthShort(selectedCalDate)} ${String(selDate.getDate()).padStart(2, '0')}`;
+      const title = document.getElementById('planner-week-title');
+      if (title) {
+        const isThisWeek = week.some(w => w.iso === tIso);
+        const fmt = (iso) => new Date(iso + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }).toUpperCase();
+        title.textContent = isThisWeek ? 'THIS WEEK' : `${fmt(week[0].iso)} – ${fmt(week[6].iso)}`;
+      }
       document.getElementById('planner-day-name').textContent = DAY_NAMES[state.selectedDay] || 'MONDAY';
       const items = state.scheduleByDay[state.selectedDay] || [];
+      const events = state.calendarEvents.filter(ev => ev.date === selectedCalDate).sort((a, b) => String(a.time).localeCompare(String(b.time)));
       const doneCount = items.filter(i => i.done).length;
       document.getElementById('schedule-count').textContent = `${doneCount}/${items.length}`;
 
       const list = document.getElementById('schedule-list');
-      if (!items.length) {
+      if (!items.length && !events.length) {
         list.innerHTML = `<li class="text-xs font-mono text-gray-400 py-4 text-center border border-dashed border-[var(--border-hairline)] rounded-lg">No blocks scheduled for ${state.selectedDay}.</li>`;
         return;
       }
-      list.innerHTML = items.map(item => `
+      const blocksHtml = items.map(item => `
         <li class="group flex items-start gap-2.5 p-2 rounded-lg hover:bg-[var(--bg-subtle)] transition">
           <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleScheduleItem('${item.id}')" class="folio-checkbox mt-0.5" />
           <div class="flex-1 min-w-0">
@@ -3310,8 +3339,23 @@ service cloud.firestore {
           <button type="button" onclick="openEditScheduleItem('${item.id}')" title="Edit block" class="opacity-0 group-hover:opacity-100 text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 font-mono text-xs px-1 transition">✎</button>
           <button type="button" onclick="deleteScheduleItem('${item.id}')" title="Move to Trash" class="opacity-0 group-hover:opacity-100 text-gray-400 hover:text-rose-500 font-mono text-xs px-1 transition">×</button>
         </li>`).join('');
+      const eventsHtml = events.length ? `
+        <li class="pt-2 pb-0.5 font-mono text-[9px] tracking-widest uppercase text-gray-400">📅 Calendar · ${selDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</li>` + events.map(ev => `
+        <li class="flex items-start gap-2.5 p-2 rounded-lg bg-[var(--bg-subtle)]/60 cursor-pointer" onclick="switchMainTab('CALENDAR')" title="Open in calendar">
+          <span class="mt-0.5 text-[11px]">📅</span>
+          <div class="flex-1 min-w-0">
+            <span class="font-mono text-[10px] font-bold text-gray-500">${escapeHtml(ev.time || '')}</span>
+            <p class="text-xs leading-snug text-gray-900 dark:text-gray-100">${escapeHtml(ev.title || '')}</p>
+          </div>
+        </li>`).join('') : '';
+      list.innerHTML = blocksHtml + eventsHtml;
     }
-    function selectPlannerDay(day) { state.selectedDay = day; saveState({ localOnly: true }); renderWeeklyPlanner(); }
+
+    function selectPlannerDay(day) {
+      const week = plannerWeekDates(selectedCalDate);
+      const hit = week.find(w => w.key === day);
+      if (hit) syncSelectedDate(hit.iso);
+    }
     function toggleScheduleItem(id) {
       const item = (state.scheduleByDay[state.selectedDay] || []).find(i => i.id === id);
       if (item) { item.done = !item.done; if (item.done) playFolioSfx('pop'); saveState(); renderWeeklyPlanner(); }
@@ -3526,10 +3570,11 @@ service cloud.firestore {
       }
       grid.innerHTML = html;
       renderSelectedDateAgenda();
+      if (typeof renderWeeklyPlanner === 'function') renderWeeklyPlanner();
     }
-    function selectCalendarDate(iso) { selectedCalDate = iso; renderCalendarView(); }
+    function selectCalendarDate(iso) { syncSelectedDate(iso, { keepMonth: true }); }
     function changeCalendarMonth(delta) { calMonth += delta; if (calMonth > 11) { calMonth = 0; calYear++; } if (calMonth < 0) { calMonth = 11; calYear--; } renderCalendarView(); }
-    function resetCalendarToToday() { const n = new Date(); calYear = n.getFullYear(); calMonth = n.getMonth(); selectedCalDate = todayIso(); renderCalendarView(); }
+    function resetCalendarToToday() { syncSelectedDate(todayIso()); }
     function renderSelectedDateAgenda() {
       const dateObj = new Date(selectedCalDate + 'T00:00:00');
       document.getElementById('selected-cal-date-heading').textContent = dateObj.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
@@ -5241,8 +5286,8 @@ service cloud.firestore {
       if (t === lastKnownDayIso) return;
       const prev = lastKnownDayIso; lastKnownDayIso = t;
       const now = new Date();
-      state.selectedDay = DAY_KEYS[now.getDay()];
       if (selectedCalDate === prev) { calYear = now.getFullYear(); calMonth = now.getMonth(); selectedCalDate = t; }
+      state.selectedDay = DAY_KEYS[new Date(selectedCalDate + 'T00:00:00').getDay()];
       const fp = document.getElementById('food-plan-date');
       if (fp && (!fp.value || fp.value === prev)) fp.value = t;
       updateClockAndYearProgress(); renderYearDotMatrix();
