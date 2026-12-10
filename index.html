@@ -2574,9 +2574,10 @@ service cloud.firestore {
     function normalizeState(parsed) {
       if (!parsed) return structuredClone(DEFAULT_STATE);
       let mergedPages = Array.isArray(parsed.pages) && parsed.pages.length ? parsed.pages : structuredClone(DEFAULT_PAGES);
-      mergedPages = mergedPages.filter(p => !['TRASH', 'WORKOUT', 'TWENTYWEEK', 'LANGUAGE'].includes(p.id));
+      mergedPages = mergedPages.filter(p => !['TRASH', 'WORKOUT', 'TWENTYWEEK', 'LANGUAGE', 'NOTES'].includes(p.id));
+      { const seenNotes = new Set(); mergedPages = mergedPages.filter(p => { if (p.id !== 'FREENOTES' && String(p.title || '').trim().toUpperCase() === 'FREE NOTES') return false; if (p.id === 'FREENOTES') { if (seenNotes.has(p.id)) return false; seenNotes.add(p.id); } return true; }); }
       DEFAULT_PAGES.forEach(dp => { if (!mergedPages.some(p => p.id === dp.id)) mergedPages.push(structuredClone(dp)); });
-      const activeTab = ['WORKOUT', 'TWENTYWEEK', 'LANGUAGE'].includes(parsed.activeMainTab) ? 'TODAY' : (parsed.activeMainTab || 'TODAY');
+      const activeTab = ['WORKOUT', 'TWENTYWEEK', 'LANGUAGE'].includes(parsed.activeMainTab) ? 'TODAY' : parsed.activeMainTab === 'NOTES' ? 'FREENOTES' : (parsed.activeMainTab || 'TODAY');
 
       const merged = {
         ...structuredClone(DEFAULT_STATE),
@@ -3319,42 +3320,47 @@ service cloud.firestore {
         title.textContent = isThisWeek ? 'THIS WEEK' : `${fmt(week[0].iso)} – ${fmt(week[6].iso)}`;
       }
       document.getElementById('planner-day-name').textContent = DAY_NAMES[state.selectedDay] || 'MONDAY';
-      const items = state.scheduleByDay[state.selectedDay] || [];
-      const events = state.calendarEvents.filter(ev => ev.date === selectedCalDate).sort((a, b) => String(a.time).localeCompare(String(b.time)));
-      const doneCount = items.filter(i => i.done).length;
-      document.getElementById('schedule-count').textContent = `${doneCount}/${items.length}`;
+      const timeKey = (t) => {
+        const m = String(t || '').match(/(\d{1,2})[:.](\d{2})\s*(AM|PM)?/i);
+        if (!m) return 9999;
+        let h = Number(m[1]); const ap = (m[3] || '').toUpperCase();
+        if (ap === 'PM' && h < 12) h += 12; if (ap === 'AM' && h === 12) h = 0;
+        return h * 60 + Number(m[2]);
+      };
+      const blocks = (state.scheduleByDay[state.selectedDay] || []).map(i => ({ kind: 'block', id: i.id, time: i.time, text: i.text, done: !!i.done }));
+      const evs = state.calendarEvents.filter(ev => ev.date === selectedCalDate).map(ev => ({ kind: 'event', id: ev.id, time: ev.time, text: ev.title, done: !!ev.done }));
+      const rows = blocks.concat(evs).sort((a, b) => timeKey(a.time) - timeKey(b.time));
+      const doneCount = rows.filter(r => r.done).length;
+      document.getElementById('schedule-count').textContent = `${doneCount}/${rows.length}`;
 
       const list = document.getElementById('schedule-list');
-      if (!items.length && !events.length) {
+      if (!rows.length) {
         list.innerHTML = `<li class="text-xs font-mono text-gray-400 py-4 text-center border border-dashed border-[var(--border-hairline)] rounded-lg">No blocks scheduled for ${state.selectedDay}.</li>`;
         return;
       }
-      const blocksHtml = items.map(item => `
+      list.innerHTML = rows.map(r => {
+        const ev = r.kind === 'event';
+        return `
         <li class="group flex items-start gap-2.5 p-2 rounded-lg hover:bg-[var(--bg-subtle)] transition">
-          <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleScheduleItem('${item.id}')" class="folio-checkbox mt-0.5" />
+          <input type="checkbox" ${r.done ? 'checked' : ''} onchange="${ev ? 'toggleCalendarEventDone' : 'toggleScheduleItem'}('${r.id}')" class="folio-checkbox mt-0.5" />
           <div class="flex-1 min-w-0">
-            <span class="font-mono text-[10px] font-bold" style="color: var(--accent-color);">${escapeHtml(item.time)}</span>
-            <p class="text-xs leading-snug ${item.done ? 'task-done' : 'text-gray-900 dark:text-gray-100'}">${escapeHtml(item.text)}</p>
+            <span class="font-mono text-[10px] font-bold" style="color: var(--accent-color);">${escapeHtml(r.time || '')}</span>
+            <p class="text-xs leading-snug ${r.done ? 'task-done' : 'text-gray-900 dark:text-gray-100'}">${escapeHtml(r.text || '')}</p>
           </div>
-          <button type="button" onclick="openEditScheduleItem('${item.id}')" title="Edit block" class="opacity-0 group-hover:opacity-100 text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 font-mono text-xs px-1 transition">✎</button>
-          <button type="button" onclick="deleteScheduleItem('${item.id}')" title="Move to Trash" class="opacity-0 group-hover:opacity-100 text-gray-400 hover:text-rose-500 font-mono text-xs px-1 transition">×</button>
-        </li>`).join('');
-      const eventsHtml = events.length ? `
-        <li class="pt-2 pb-0.5 font-mono text-[9px] tracking-widest uppercase text-gray-400">📅 Calendar · ${selDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</li>` + events.map(ev => `
-        <li class="flex items-start gap-2.5 p-2 rounded-lg bg-[var(--bg-subtle)]/60 cursor-pointer" onclick="switchMainTab('CALENDAR')" title="Open in calendar">
-          <span class="mt-0.5 text-[11px]">📅</span>
-          <div class="flex-1 min-w-0">
-            <span class="font-mono text-[10px] font-bold text-gray-500">${escapeHtml(ev.time || '')}</span>
-            <p class="text-xs leading-snug text-gray-900 dark:text-gray-100">${escapeHtml(ev.title || '')}</p>
-          </div>
-        </li>`).join('') : '';
-      list.innerHTML = blocksHtml + eventsHtml;
+          <button type="button" onclick="${ev ? 'openEditCalendarEvent' : 'openEditScheduleItem'}('${r.id}')" title="Edit block" class="opacity-0 group-hover:opacity-100 text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 font-mono text-xs px-1 transition">✎</button>
+          <button type="button" onclick="${ev ? 'deleteCalendarEvent' : 'deleteScheduleItem'}('${r.id}')" title="Move to Trash" class="opacity-0 group-hover:opacity-100 text-gray-400 hover:text-rose-500 font-mono text-xs px-1 transition">×</button>
+        </li>`;
+      }).join('');
     }
 
     function selectPlannerDay(day) {
       const week = plannerWeekDates(selectedCalDate);
       const hit = week.find(w => w.key === day);
       if (hit) syncSelectedDate(hit.iso);
+    }
+    function toggleCalendarEventDone(id) {
+      const ev = state.calendarEvents.find(e => e.id === id);
+      if (ev) { ev.done = !ev.done; if (ev.done) playFolioSfx('pop'); saveState(); renderCalendarView(); }
     }
     function toggleScheduleItem(id) {
       const item = (state.scheduleByDay[state.selectedDay] || []).find(i => i.id === id);
@@ -3371,10 +3377,9 @@ service cloud.firestore {
       const timeVal = document.getElementById('schedule-time-input').value.trim() || '09:00';
       const textVal = document.getElementById('schedule-text-input').value.trim();
       if (!textVal) return;
-      if (!state.scheduleByDay[state.selectedDay]) state.scheduleByDay[state.selectedDay] = [];
-      state.scheduleByDay[state.selectedDay].push({ id: 's_' + Date.now(), time: timeVal, text: textVal, done: false });
+      state.calendarEvents.push({ id: 'ce_' + Date.now(), date: selectedCalDate, time: timeVal, title: textVal, color: 'blue', done: false });
       document.getElementById('schedule-text-input').value = '';
-      saveState(); renderWeeklyPlanner(); showToast('Added time block');
+      saveState(); renderCalendarView(); showToast('Added time block');
     });
 
     /* DAILY RITUAL STAMPS */
@@ -3564,7 +3569,7 @@ service cloud.firestore {
               ${dayEvents.length ? `<span class="font-mono text-[9px] text-gray-400">${dayEvents.length}</span>` : ''}
             </div>
             <div class="space-y-1 w-full overflow-hidden">
-              ${dayEvents.slice(0, 2).map(ev => `<div class="truncate px-1.5 py-0.5 rounded text-[10px] font-medium bg-gray-200/80 dark:bg-[#2E323A] text-gray-800 dark:text-gray-200">${escapeHtml(ev.time)} ${escapeHtml(ev.title)}</div>`).join('')}
+              ${dayEvents.slice(0, 2).map(ev => `<div class="truncate px-1.5 py-0.5 rounded text-[10px] font-medium bg-gray-200/80 dark:bg-[#2E323A] text-gray-800 dark:text-gray-200 ${ev.done ? 'line-through opacity-60' : ''}">${escapeHtml(ev.time)} ${escapeHtml(ev.title)}</div>`).join('')}
             </div>
           </button>`;
       }
@@ -5004,7 +5009,7 @@ service cloud.firestore {
           { key: 'title', label: 'Title', value: ev.title },
           { key: 'color', label: 'Category', type: 'select', value: ev.color, options: [{ value: 'blue', label: 'Work / Study' }, { value: 'rose', label: 'Personal' }, { value: 'purple', label: 'TikTok / Content' }, { value: 'emerald', label: 'Finance / Bill' }] }
         ],
-        onSave: (v) => { if (!v.title.trim()) return; ev.date = v.date || ev.date; ev.time = v.time || ev.time; ev.title = v.title.trim(); ev.color = v.color || ev.color; selectedCalDate = ev.date; saveState(); renderCalendarView(); showToast('Event updated'); },
+        onSave: (v) => { if (!v.title.trim()) return; ev.date = v.date || ev.date; ev.time = v.time || ev.time; ev.title = v.title.trim(); ev.color = v.color || ev.color; saveState(); syncSelectedDate(ev.date); showToast('Event updated'); },
         onDelete: () => { deleteCalendarEvent(id); showToast('Moved event to Trash'); }
       });
     }
@@ -5292,7 +5297,7 @@ service cloud.firestore {
       if (fp && (!fp.value || fp.value === prev)) fp.value = t;
       updateClockAndYearProgress(); renderYearDotMatrix();
       saveState({ localOnly: true });
-      if (state.activeMainTab !== 'NOTES') switchMainTab(state.activeMainTab || 'TODAY', true);
+      if (state.activeMainTab !== 'FREENOTES') switchMainTab(state.activeMainTab || 'TODAY', true);
       showToast('New day — updated to ' + todayLongStr());
     }
 
